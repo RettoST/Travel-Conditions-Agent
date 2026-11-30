@@ -1,22 +1,31 @@
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
-import { chatOnce } from './deepseek.js';
+import { chatOnce, MODEL } from './deepseek.js';
 import { chunkText, extractBasicFields } from './preprocess.js';
 import { saveRawGuide, saveChunks, loadChunks, listGuides } from './store.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
+import { normalizeQuery } from './normalize.js';
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
+// 先托管 public（含旧的调试页），再托管高保真原型，
+// 这样 home.html / result.html 与 API 同源，SSE 不受 file:// 与跨域限制。
 app.use(express.static('public'));
+app.use(express.static('prototype'));
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', deepseek: process.env.DEEPSEEK_API_KEY ? 'configured' : 'missing' });
+  res.json({
+    status: 'ok',
+    model: MODEL,
+    deepseek: process.env.DEEPSEEK_API_KEY ? 'configured' : 'missing',
+    chunks: loadChunks().length,
+  });
 });
 
-// 非流式接口（第 2 步保留）
+// 非流式接口（调试用）
 app.post('/api/chat', async (req, res) => {
   try {
     const { messages } = req.body;
@@ -31,26 +40,44 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
-// 新增：SSE 流式接口
+// SSE 流式接口
 app.post('/api/query/stream', async (req, res) => {
-  const query = req.body || {};
+  const query = normalizeQuery(req.body || {});
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
-    'Cache-Control': 'no-cache',
+    'Cache-Control': 'no-cache, no-transform',
     Connection: 'keep-alive',
     'X-Accel-Buffering': 'no',
   });
   res.flushHeaders?.();
 
+  let closed = false;
   const send = (event, data) => {
+    if (closed) return;
     res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   };
 
-  const keepAlive = setInterval(() => res.write(': keep-alive\n\n'), 30000);
-  req.on('close', () => clearInterval(keepAlive));
+  const keepAlive = setInterval(() => {
+    if (!closed) res.write(': keep-alive\n\n');
+  }, 15000);
+
+  const abort = new AbortController();
+  // 必须监听 res 而不是 req：Node 在请求体读完后就会触发 req 的 close，
+  // 挂在那上面会把上游模型请求误杀，表现为只发出 meta 就没有内容。
+  res.on('close', () => {
+    if (res.writableEnded) return;
+    closed = true;
+    clearInterval(keepAlive);
+    abort.abort();
+  });
 
   try {
+    if (!query.city) {
+      send('error', { type: 'invalid_query', message: '请先填写目的地城市' });
+      return;
+    }
+
     const chunks = retrieve(query, 8);
 
     // 检索为空：不调用 Agent，直接返回提示（对应 FR-FALLBACK-02）
@@ -58,18 +85,28 @@ app.post('/api/query/stream', async (req, res) => {
       send('error', {
         type: 'no_result',
         message: '当前攻略库未覆盖该城市或条件组合，请更换城市或放宽条件',
+        city: query.city,
       });
       return;
     }
 
     send('meta', {
-      model: 'deepseek-flash',
+      model: MODEL,
       retrievedChunks: chunks.length,
       chunkIds: chunks.map((c) => c.chunkId),
+      query: query.summary,
+      chunkBrief: chunks.map((c, i) => ({
+        index: i + 1,
+        chunkId: c.chunkId,
+        location: c.location,
+        source: c.source,
+        walkingLevel: c.walkingLevel,
+        score: Number(c.score?.toFixed?.(1) ?? c.score),
+      })),
     });
 
     const messages = buildMessages(query, chunks);
-    const stream = await chatOnce(messages, { stream: true });
+    const stream = await chatOnce(messages, { stream: true, signal: abort.signal });
 
     for await (const chunk of stream) {
       const delta = chunk.choices?.[0]?.delta?.content;
@@ -78,11 +115,15 @@ app.post('/api/query/stream', async (req, res) => {
 
     send('done', { status: 'ok', retrievedChunks: chunks.length });
   } catch (err) {
-    console.error('[query stream error]', err.message);
-    send('error', { type: 'agent_error', message: '生成失败，请重试' });
+    if (err.name === 'AbortError' || closed) {
+      console.log('[query stream] client aborted');
+    } else {
+      console.error('[query stream error]', err.message);
+      send('error', { type: 'agent_error', message: '生成失败，请重试' });
+    }
   } finally {
     clearInterval(keepAlive);
-    res.end();
+    if (!res.writableEnded) res.end();
   }
 });
 
