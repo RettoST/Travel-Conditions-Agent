@@ -41,3 +41,50 @@ export function listGuides() {
     return meta;
   });
 }
+
+/**
+ * 攻略列表 + 片段计数 + 预处理状态。
+ * 状态判定不靠额外字段：有片段即成功，切不出片段即待复核。
+ */
+export function listGuidesWithCounts() {
+  const chunks = loadChunks();
+  const countByText = new Map();
+  for (const c of chunks) {
+    if (!c.textId) continue;
+    countByText.set(c.textId, (countByText.get(c.textId) || 0) + 1);
+  }
+
+  return listGuides()
+    .map((g) => {
+      const chunkCount = countByText.get(g.textId) || 0;
+      return { ...g, chunkCount, status: chunkCount > 0 ? 'success' : 'failed' };
+    })
+    .sort((a, b) => String(b.importTime || '').localeCompare(String(a.importTime || '')));
+}
+
+/** 后台概览用的真实统计，全部由文件现算，不落假数据 */
+export function getAdminStats() {
+  const guides = listGuidesWithCounts();
+  const chunks = loadChunks();
+  const cities = [...new Set(guides.map((g) => g.city).filter(Boolean))].sort();
+  const success = guides.filter((g) => g.status === 'success').length;
+  const failed = guides.length - success;
+
+  return {
+    guides: {
+      total: guides.length,
+      success,
+      failed,
+      cities: cities.length,
+      successRate: guides.length ? Math.round((success / guides.length) * 1000) / 10 : 0,
+    },
+    chunks: {
+      total: chunks.length,
+      reviewed: chunks.filter((c) => c.reviewFlag).length,
+      avgPerGuide: guides.length ? Math.round((chunks.length / guides.length) * 10) / 10 : 0,
+    },
+    cities,
+    storage: 'data/chunks.json',
+    updatedAt: new Date().toISOString(),
+  };
+}

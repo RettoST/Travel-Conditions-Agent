@@ -3,7 +3,7 @@ import cors from 'cors';
 import 'dotenv/config';
 import { chatOnce, MODEL } from './deepseek.js';
 import { chunkText, extractBasicFields } from './preprocess.js';
-import { saveRawGuide, saveChunks, loadChunks, listGuides } from './store.js';
+import { saveRawGuide, saveChunks, loadChunks, listGuidesWithCounts, getAdminStats } from './store.js';
 import { retrieve } from './retrieve.js';
 import { buildMessages } from './prompt.js';
 import { normalizeQuery } from './normalize.js';
@@ -15,6 +15,16 @@ app.use(express.json({ limit: '2mb' }));
 // 这样 home.html / result.html 与 API 同源，SSE 不受 file:// 与跨域限制。
 app.use(express.static('public'));
 app.use(express.static('prototype'));
+
+// 后台「调用日志」用的内存环形缓冲：只记本次进程内真实发生过的调用，
+// 不落盘、不伪造历史，重启后从空开始。
+const callLogs = [];
+const MAX_LOGS = 60;
+
+function recordCall(entry) {
+  callLogs.unshift({ ...entry, at: new Date().toISOString() });
+  if (callLogs.length > MAX_LOGS) callLogs.length = MAX_LOGS;
+}
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -43,6 +53,18 @@ app.post('/api/chat', async (req, res) => {
 // SSE 流式接口
 app.post('/api/query/stream', async (req, res) => {
   const query = normalizeQuery(req.body || {});
+  const startedAt = Date.now();
+
+  // 后台日志：把这次调用真实地记下来，状态在后面各分支回填
+  const logEntry = {
+    city: query.city || '（未填）',
+    days: query.days,
+    companions: query.companionLabels,
+    walkingLevel: query.walkingLevel || '不限',
+    retrieved: 0,
+    durationMs: 0,
+    status: 'running',
+  };
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
@@ -75,6 +97,7 @@ app.post('/api/query/stream', async (req, res) => {
   try {
     if (!query.city) {
       send('error', { type: 'invalid_query', message: '请先填写目的地城市' });
+      recordCall({ ...logEntry, status: 'invalid', durationMs: Date.now() - startedAt });
       return;
     }
 
@@ -87,6 +110,7 @@ app.post('/api/query/stream', async (req, res) => {
         message: '当前攻略库未覆盖该城市或条件组合，请更换城市或放宽条件',
         city: query.city,
       });
+      recordCall({ ...logEntry, status: 'no_result', durationMs: Date.now() - startedAt });
       return;
     }
 
@@ -106,6 +130,7 @@ app.post('/api/query/stream', async (req, res) => {
     });
 
     const messages = buildMessages(query, chunks);
+    logEntry.retrieved = chunks.length;
     const stream = await chatOnce(messages, { stream: true, signal: abort.signal });
 
     for await (const chunk of stream) {
@@ -114,12 +139,15 @@ app.post('/api/query/stream', async (req, res) => {
     }
 
     send('done', { status: 'ok', retrievedChunks: chunks.length });
+    recordCall({ ...logEntry, status: 'completed', durationMs: Date.now() - startedAt });
   } catch (err) {
     if (err.name === 'AbortError' || closed) {
       console.log('[query stream] client aborted');
+      recordCall({ ...logEntry, status: 'aborted', durationMs: Date.now() - startedAt });
     } else {
       console.error('[query stream error]', err.message);
       send('error', { type: 'agent_error', message: '生成失败，请重试' });
+      recordCall({ ...logEntry, status: 'error', durationMs: Date.now() - startedAt });
     }
   } finally {
     clearInterval(keepAlive);
@@ -158,14 +186,29 @@ app.post('/api/admin/import', async (req, res) => {
   }
 });
 
-// 攻略列表（只返回元数据）
+// 攻略列表（元数据 + 片段数 + 预处理状态，全部由文件现算）
 app.get('/api/admin/guides', (req, res) => {
   try {
-    res.json({ guides: listGuides() });
+    res.json({ guides: listGuidesWithCounts() });
   } catch (err) {
     console.error('[list guides error]', err.message);
     res.status(500).json({ error: '读取失败' });
   }
+});
+
+// 后台概览统计
+app.get('/api/admin/stats', (req, res) => {
+  try {
+    res.json(getAdminStats());
+  } catch (err) {
+    console.error('[admin stats error]', err.message);
+    res.status(500).json({ error: '读取失败' });
+  }
+});
+
+// 调用日志（仅本次进程内的真实调用）
+app.get('/api/admin/logs', (req, res) => {
+  res.json({ total: callLogs.length, items: callLogs });
 });
 
 // 查看结构化片段（分页）
