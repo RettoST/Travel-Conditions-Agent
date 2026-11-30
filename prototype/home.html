@@ -81,7 +81,7 @@
 <div class="max-w-[620px]">
 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[12px] text-slate-600 shadow-sm">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              对接 50 篇已验证攻略库 · 每条建议均可溯源
+              <span id="heroBadgeText">正在读取攻略库…</span>
             </div>
 <h1 class="mt-5 text-[40px] leading-[1.15] font-bold text-slate-900 tracking-tight">
               把家人的条件说清楚，<br/>
@@ -91,18 +91,14 @@
               输入同行人员、体力与设施需求，AI 会检索攻略原文片段，为三代同行生成一份可执行、可核对的行程。
             </p>
 </div>
-<div class="grid grid-cols-3 gap-3 shrink-0">
+<div class="grid grid-cols-2 gap-3 shrink-0">
 <div class="w-[112px] px-4 py-3 bg-white rounded-xl border border-slate-200 shadow-sm">
-<p class="text-[22px] font-bold text-slate-900 leading-none">50</p>
+<p class="text-[22px] font-bold text-slate-900 leading-none" id="heroGuides">–</p>
 <p class="text-[11px] text-slate-500 mt-1.5">攻略篇数</p>
 </div>
 <div class="w-[112px] px-4 py-3 bg-white rounded-xl border border-slate-200 shadow-sm">
-<p class="text-[22px] font-bold text-slate-900 leading-none">312</p>
+<p class="text-[22px] font-bold text-slate-900 leading-none" id="heroChunks">–</p>
 <p class="text-[11px] text-slate-500 mt-1.5">可用片段</p>
-</div>
-<div class="w-[112px] px-4 py-3 bg-white rounded-xl border border-slate-200 shadow-sm">
-<p class="text-[22px] font-bold text-slate-900 leading-none">4.8<span class="text-[13px] font-medium text-slate-400">/5</span></p>
-<p class="text-[11px] text-slate-500 mt-1.5">家庭用户评分</p>
 </div>
 </div>
 </div>
@@ -290,7 +286,7 @@
 <div class="flex items-center gap-5 text-[12px] text-slate-500">
 <span class="inline-flex items-center gap-1.5">
 <iconify-icon class="text-slate-400" icon="solar:document-text-bold" style="font-size:14px"></iconify-icon>
-              检索 50 篇攻略
+              <span id="footerGuideCount">检索攻略库</span>
             </span>
 <span class="inline-flex items-center gap-1.5">
 <iconify-icon class="text-slate-400" icon="solar:link-circle-bold" style="font-size:14px"></iconify-icon>
@@ -315,7 +311,7 @@
 <iconify-icon icon="solar:database-bold" style="font-size:16px"></iconify-icon>
 </div>
 <p class="mt-3 text-[13px] font-semibold text-slate-900 m-0">攻略库检索</p>
-<p class="mt-1.5 text-[12px] leading-5 text-slate-500 m-0">从 50 篇经人工整理的亲子、适老攻略中，召回与条件匹配的原文片段。</p>
+<p class="mt-1.5 text-[12px] leading-5 text-slate-500 m-0" id="featureGuidesText">从经人工整理的亲子、适老攻略中，召回与条件匹配的原文片段。</p>
 </div>
 <div class="bg-white rounded-xl border border-slate-200 p-5">
 <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -338,7 +334,7 @@
 <p class="m-0">随行条件 · 让每一次多代同游都更从容</p>
 <div class="flex items-center gap-5">
 <a class="hover:text-blue-600 no-underline text-slate-500" href="admin.html">攻略后台</a>
-<span>攻略库最后更新：2026-11-08</span>
+<span id="footerUpdated">攻略库最后更新：—</span>
 </div>
 </div>
 </footer>
@@ -522,6 +518,49 @@
     }
 
     renderInterpretation();
+
+    // 顶部数据来自真实攻略库，读不到就留空，不编造
+    var heroBadgeText = document.getElementById('heroBadgeText');
+    var heroGuides = document.getElementById('heroGuides');
+    var heroChunks = document.getElementById('heroChunks');
+    var footerGuideCount = document.getElementById('footerGuideCount');
+    var footerUpdated = document.getElementById('footerUpdated');
+    var featureGuidesText = document.getElementById('featureGuidesText');
+
+    function fmtDay(iso) {
+      if (!iso) return '暂无导入记录';
+      var d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      function p(n) { return n < 10 ? '0' + n : String(n); }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    fetch('/api/admin/stats', { headers: { Accept: 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (heroGuides) heroGuides.textContent = data.guides.total;
+        if (heroChunks) heroChunks.textContent = data.chunks.total;
+        if (heroBadgeText) {
+          heroBadgeText.textContent = data.guides.total
+            ? '对接 ' + data.guides.total + ' 篇已验证攻略库 · 每条建议均可溯源'
+            : '攻略库还是空的，导入第一篇即可开始';
+        }
+        if (footerGuideCount) footerGuideCount.textContent = '检索 ' + data.guides.total + ' 篇攻略';
+        if (footerUpdated) footerUpdated.textContent = '攻略库最后更新：' + fmtDay(data.latestImportTime);
+        if (featureGuidesText && data.guides.total) {
+          featureGuidesText.textContent = '从 ' + data.guides.total + ' 篇经人工整理的亲子、适老攻略中，召回与条件匹配的原文片段。';
+        }
+      })
+      .catch(function () {
+        if (heroGuides) heroGuides.textContent = '–';
+        if (heroChunks) heroChunks.textContent = '–';
+        if (heroBadgeText) heroBadgeText.textContent = '未能连接攻略库服务';
+        if (footerGuideCount) footerGuideCount.textContent = '检索攻略库';
+        if (footerUpdated) footerUpdated.textContent = '攻略库最后更新：—';
+      });
   })();
 </script>
 </body>

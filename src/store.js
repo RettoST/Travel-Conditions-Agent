@@ -85,6 +85,7 @@ export function getAdminStats() {
     },
     cities,
     storage: 'data/chunks.json',
+    latestImportTime: guides.length ? guides[0].importTime : null,
     updatedAt: new Date().toISOString(),
   };
 }
