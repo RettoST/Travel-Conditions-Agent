@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>随行条件 · 多代同游智能行程规划</title>
-<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
-<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+<script src="vendor/tailwindcss.js"></script>
+<script src="vendor/iconify-icon.min.js"></script>
 <style>
   :root {
     --brand: #2563EB;
@@ -243,6 +243,27 @@
 <p class="text-[11px] text-amber-800 m-0 leading-4">含 65 岁以上同行者时，建议不超过「低」。</p>
 </div>
 </div>
+<!-- 出行天气 -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+<iconify-icon class="text-blue-600" icon="solar:cloud-sun-bold" style="font-size:15px"></iconify-icon>
+                  出行天气
+                </span>
+<span class="text-[11px] text-slate-400">决定是否生成雨天备选</span>
+</div>
+<div class="flex flex-wrap gap-2.5" id="weatherGroup">
+<button class="tag-btn tag-on h-9 px-4 rounded-full border border-slate-200 bg-white text-[13px] text-slate-700 inline-flex items-center gap-1.5" data-value="晴" type="button">
+<span>☀️</span>晴
+                </button>
+<button class="tag-btn h-9 px-4 rounded-full border border-slate-200 bg-white text-[13px] text-slate-700 inline-flex items-center gap-1.5" data-value="阴" type="button">
+<span>☁️</span>阴
+                </button>
+<button class="tag-btn h-9 px-4 rounded-full border border-slate-200 bg-white text-[13px] text-slate-700 inline-flex items-center gap-1.5" data-value="雨" type="button">
+<span>🌧️</span>雨
+                </button>
+</div>
+</div>
 <!-- 补充说明 -->
 <div>
 <div class="flex items-center justify-between mb-2">
@@ -275,6 +296,10 @@
 <iconify-icon class="text-slate-400" icon="solar:link-circle-bold" style="font-size:14px"></iconify-icon>
               每条建议附原文出处
             </span>
+<span class="hidden items-center gap-1.5 text-rose-600" id="formError">
+<iconify-icon icon="solar:danger-circle-bold" style="font-size:14px"></iconify-icon>
+<span id="formErrorText"></span>
+</span>
 </div>
 <button class="group w-full sm:w-auto h-12 px-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-semibold shadow-lg shadow-blue-600/20 transition inline-flex items-center justify-center gap-2" type="submit">
 <span>✨</span>
@@ -323,6 +348,9 @@
   (function () {
     var peopleGroup = document.getElementById('peopleGroup');
     var facilityGroup = document.getElementById('facilityGroup');
+    var weatherGroup = document.getElementById('weatherGroup');
+    var formError = document.getElementById('formError');
+    var formErrorText = document.getElementById('formErrorText');
     var interpretation = document.getElementById('interpretation');
     var notesInput = document.getElementById('notesInput');
     var notesCount = document.getElementById('notesCount');
@@ -356,7 +384,8 @@
       var chips = [
         { icon: 'solar:map-point-bold', text: city + ' · ' + days },
         { icon: 'solar:users-group-rounded-bold', text: people.length ? people.join(' / ') : '未选择同行人员' },
-        { icon: 'solar:walking-round-bold', text: '步行 ' + walk }
+        { icon: 'solar:walking-round-bold', text: '步行 ' + walk },
+        { icon: 'solar:cloud-sun-bold', text: '天气 ' + (selectedValues(weatherGroup)[0] || '未选择') }
       ];
       if (facilities.length) {
         chips.push({ icon: 'solar:buildings-2-bold', text: facilities.join(' / ') });
@@ -386,19 +415,110 @@
     bindGroup(peopleGroup);
     bindGroup(facilityGroup);
 
+    // 天气是单选，点一个自动取消其它
+    if (weatherGroup) {
+      weatherGroup.addEventListener('click', function (event) {
+        var btn = event.target.closest('.tag-btn');
+        if (!btn) return;
+        Array.prototype.forEach.call(weatherGroup.querySelectorAll('.tag-btn'), function (item) {
+          if (item !== btn) item.classList.remove('tag-on');
+        });
+        btn.classList.toggle('tag-on');
+        renderInterpretation();
+      });
+    }
+
+    // 表单值用中文，接口用英文枚举，这里做一次落地映射
+    var STORAGE_KEY = 'suiqian.query';
+    var COMPANION_MAP = { 老人: 'elderly', 小孩: 'child', 成人: 'adult', 宠物: 'pet' };
+    var FACILITY_MAP = {
+      母婴室: 'baby_room',
+      无障碍: 'accessible',
+      亲子餐厅: 'family_restaurant',
+      地铁直达: 'metro',
+      轮椅租借: 'wheelchair'
+    };
+    var WEATHER_MAP = { 晴: 'sunny', 阴: 'cloudy', 雨: 'rain' };
+
+    function mapValues(list, dict) {
+      return list
+        .map(function (value) { return dict[value]; })
+        .filter(Boolean);
+    }
+
+    function showError(message) {
+      if (!formError) return;
+      formErrorText.textContent = message;
+      formError.classList.remove('hidden');
+      formError.classList.add('inline-flex');
+    }
+
+    function clearError() {
+      if (!formError) return;
+      formError.classList.add('hidden');
+      formError.classList.remove('inline-flex');
+    }
+
+    function collectQuery() {
+      var people = selectedValues(peopleGroup);
+      var facilities = selectedValues(facilityGroup);
+      var weather = selectedValues(weatherGroup);
+
+      return {
+        city: document.getElementById('cityInput').value.trim(),
+        days: Number(document.getElementById('daysSelect').value),
+        companions: mapValues(people, COMPANION_MAP),
+        companionLabels: people,
+        facilityNeeds: mapValues(facilities, FACILITY_MAP),
+        facilityLabels: facilities,
+        weather: mapValues(weather, WEATHER_MAP),
+        weatherLabels: weather,
+        walkingLevel: document.getElementById('walkSelect').value,
+        extraInput: notesInput ? notesInput.value.trim() : '',
+        createdAt: Date.now()
+      };
+    }
+
     if (planForm) {
       planForm.addEventListener('submit', function (event) {
         event.preventDefault();
+        var query = collectQuery();
+
+        if (!query.city) {
+          showError('请先填写目的地城市');
+          document.getElementById('cityInput').focus();
+          return;
+        }
+        clearError();
+
         var btn = planForm.querySelector('button[type="submit"]');
+        var originalBtn = btn ? btn.innerHTML : '';
         if (btn) {
           btn.disabled = true;
           btn.classList.add('opacity-90');
           btn.innerHTML = '<span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> 正在准备检索…';
         }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(query));
+        } catch (err) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalBtn;
+          }
+          showError('浏览器未允许本地存储，请关闭无痕模式后重试');
+          return;
+        }
+
         window.setTimeout(function () {
           window.location.href = 'generating.html';
-        }, 550);
+        }, 420);
       });
+    }
+
+    var cityInputEl = document.getElementById('cityInput');
+    if (cityInputEl) {
+      cityInputEl.addEventListener('input', clearError);
     }
 
     renderInterpretation();
