@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+
+<html class="w-full h-full" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>随行条件 · 正在生成行程</title>
+<script src="vendor/tailwindcss.js"></script>
+<script src="vendor/iconify-icon.min.js"></script>
+<style>
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #F5F7FA;
+  }
+  .cite {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: 4px;
+    border-radius: 5px;
+    background-color: #EFF4FF;
+    border: 1px solid #C7D8FB;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    vertical-align: 1px;
+  }
+  .cite:hover {
+    background-color: #2563EB;
+    border-color: #2563EB;
+    color: #ffffff;
+  }
+  .cite:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+  #sourceModal {
+    display: none;
+  }
+  #sourceModal.is-open {
+    display: flex;
+  }
+  #sourceModal.is-open .modal-card {
+    animation: pop .2s ease-out both;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 流式正文排版：服务端按行输出，这里按行还原成行程卡片 */
+  .plan-stream {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #334155;
+  }
+  .plan-stream h3.sec {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .plan-stream h3.sec:first-child {
+    margin-top: 0;
+  }
+  .plan-stream h3.sec::before {
+    content: "";
+    width: 3px;
+    height: 15px;
+    border-radius: 2px;
+    background: linear-gradient(#2563EB, #0E9F6E);
+  }
+  .plan-stream .day {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 6px;
+  }
+  .plan-stream .day-badge {
+    min-width: 30px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: #2563EB;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .plan-stream .day-text {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0F172A;
+  }
+  .plan-stream ul {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  .plan-stream li {
+    position: relative;
+    padding: 7px 0 7px 18px;
+    margin-left: 5px;
+    border-left: 1px dashed #E2E8F0;
+  }
+  .plan-stream li::before {
+    content: "";
+    position: absolute;
+    left: -4.5px;
+    top: 15px;
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #94A3B8;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #E2E8F0;
+  }
+  .plan-stream .slot {
+    display: inline-block;
+    padding: 0 7px;
+    margin-right: 6px;
+    border-radius: 5px;
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .plan-stream p {
+    margin: 0 0 10px;
+  }
+  .plan-stream strong {
+    color: #0F172A;
+    font-weight: 600;
+  }
+  .caret::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    margin-left: 2px;
+    vertical-align: -2px;
+    background-color: #2563EB;
+    animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #EEF2F7 25%, #F8FAFC 37%, #EEF2F7 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.3s ease infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+</style>
+</head>
+<body class="w-full h-full m-0 overflow-hidden flex items-center justify-center text-slate-800">
+<div class="w-full h-full max-w-[1440px] flex flex-col bg-[#F5F7FA] overflow-hidden">
+<!-- 顶部导航 -->
+<header class="shrink-0 h-[64px] bg-white border-b border-slate-200/80 flex items-center justify-between px-8">
+<div class="flex items-center gap-3">
+<a class="flex items-center gap-2.5 no-underline" href="home.html">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shadow-blue-200">
+<iconify-icon icon="solar:compass-bold" style="font-size:20px"></iconify-icon>
+</div>
+<div class="leading-tight">
+<p class="text-[16px] font-bold text-slate-900 tracking-tight m-0">随行条件</p>
+<p class="text-[11px] text-slate-500 m-0">多代同游智能行程规划</p>
+</div>
+</a>
+<span class="ml-4 px-2 py-0.5 rounded-md bg-slate-100 text-[11px] text-slate-500 border border-slate-200">Beta</span>
+</div>
+<nav class="flex items-center gap-1 text-[13px]">
+<a class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 no-underline" href="home.html">新建行程</a>
+<a class="px-3.5 py-2 rounded-lg bg-blue-50 text-blue-700 font-semibold no-underline" href="result.html">我的行程</a>
+<a class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 no-underline" href="admin.html">攻略后台</a>
+<div class="w-px h-5 bg-slate-200 mx-2"></div>
+<button class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-slate-100" type="button">
+<span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-[12px] font-semibold flex items-center justify-center">林</span>
+<span class="text-[13px] text-slate-700">林女士</span>
+</button>
+</nav>
+</header>
+<main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden" id="scrollArea">
+<div class="max-w-[1240px] mx-auto px-8 py-8">
+<!-- 总结语 / 条件摘要 -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="relative px-8 py-7 bg-gradient-to-r from-blue-50/90 via-white to-emerald-50/50">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+<div class="max-w-[700px]">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-700 font-medium" id="statusBadge">
+<iconify-icon icon="solar:refresh-circle-bold" style="font-size:13px"></iconify-icon>
+<span id="statusText">正在检索攻略片段…</span>
+</div>
+<h1 class="mt-3.5 text-[28px] font-bold text-slate-900 tracking-tight leading-snug m-0" id="planTitle">正在生成行程</h1>
+<p class="mt-2.5 text-[14px] leading-6 text-slate-600 m-0" id="planIntro">
+                已读取你的出行条件，正在从攻略库中检索原文片段，并逐条标注出处。
+              </p>
+<div class="mt-4 flex flex-wrap items-center gap-2" id="chips"></div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<a class="h-9 px-4 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-700 hover:border-blue-300 hover:text-blue-700 no-underline inline-flex items-center gap-1.5" href="home.html">
+<iconify-icon icon="solar:refresh-bold" style="font-size:14px"></iconify-icon>
+                调整条件
+              </a>
+<button class="h-9 px-4 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-700 hover:border-rose-300 hover:text-rose-700 inline-flex items-center gap-1.5" id="stopBtn" type="button">
+<iconify-icon icon="solar:stop-circle-bold" style="font-size:14px"></iconify-icon>
+                停止生成
+              </button>
+<button class="hidden h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium inline-flex items-center gap-1.5" id="retryBtn" type="button">
+<iconify-icon icon="solar:restart-bold" style="font-size:14px"></iconify-icon>
+                重新生成
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- 主体两栏 -->
+<div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 左：主行程 -->
+<section class="lg:col-span-8 space-y-5">
+<article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+<div class="flex items-center gap-3">
+<span class="w-9 h-9 rounded-lg bg-blue-600 text-white text-[12px] font-bold flex items-center justify-center" id="planBadge">AI</span>
+<div>
+<p class="text-[15px] font-semibold text-slate-900 m-0" id="planSubtitle">行程草稿</p>
+<p class="text-[11.5px] text-slate-500 mt-0.5 m-0" id="planMeta">正在等待模型输出…</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 border border-slate-200 text-[11px] text-slate-600" id="streamState">
+<iconify-icon class="text-blue-500" icon="solar:hourglass-bold" style="font-size:12px"></iconify-icon>
+<span id="streamStateText">流式生成中</span>
+</span>
+</div>
+<!-- 骨架占位 -->
+<div class="px-6 py-6 space-y-3" id="placeholder">
+<div class="skeleton h-4 w-2/5"></div>
+<div class="skeleton h-3.5 w-full"></div>
+<div class="skeleton h-3.5 w-11/12"></div>
+<div class="skeleton h-3.5 w-4/5"></div>
+<div class="skeleton h-4 w-1/3 mt-6"></div>
+<div class="skeleton h-3.5 w-full"></div>
+<div class="skeleton h-3.5 w-10/12"></div>
+</div>
+<!-- 流式正文 -->
+<div class="hidden px-6 py-6 plan-stream" id="planStream"></div>
+<!-- 错误 / 空状态 -->
+<div class="hidden px-6 py-10" id="errorBox">
+<div class="rounded-xl border border-rose-100 bg-rose-50/60 px-5 py-5">
+<p class="flex items-center gap-2 text-[14px] font-semibold text-rose-800 m-0">
+<iconify-icon icon="solar:danger-triangle-bold" style="font-size:17px"></iconify-icon>
+<span id="errorTitle">生成失败</span>
+</p>
+<p class="mt-2 text-[13px] leading-6 text-rose-700 m-0" id="errorText">请稍后重试。</p>
+<div class="mt-4 flex flex-wrap items-center gap-2">
+<a class="h-9 px-4 rounded-lg bg-white border border-rose-200 text-rose-700 text-[12.5px] font-medium no-underline inline-flex items-center gap-1.5" href="home.html">
+<iconify-icon icon="solar:arrow-left-bold" style="font-size:14px"></iconify-icon>
+                返回修改条件
+              </a>
+<button class="h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[12.5px] font-medium" id="retryBtn2" type="button">
+                重试一次
+              </button>
+</div>
+</div>
+</div>
+</article>
+<p class="px-1 text-[11.5px] leading-5 text-slate-400 m-0">
+            以上建议由 AI 依据攻略原文片段整理，出行前请以景区当日公告为准。带蓝色标记的文字均可点击查看出处。
+          </p>
+</section>
+<!-- 右：侧栏 -->
+<aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-0">
+<!-- 引用列表 -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+<div class="flex items-center justify-between">
+<p class="flex items-center gap-2 text-[14px] font-semibold text-slate-900 m-0">
+<iconify-icon class="text-blue-600" icon="solar:link-circle-bold" style="font-size:17px"></iconify-icon>
+                引用出处
+              </p>
+<span class="text-[11px] text-slate-400" id="citeCount">检索中…</span>
+</div>
+<p class="mt-1.5 text-[11.5px] text-slate-500 m-0">点击任一片段查看攻略原文与设施说明</p>
+<div class="mt-4 space-y-2" id="citeList">
+<div class="skeleton h-[58px] w-full"></div>
+<div class="skeleton h-[58px] w-full"></div>
+<div class="skeleton h-[58px] w-full"></div>
+</div>
+</div>
+<!-- 条件核对 -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+<p class="flex items-center gap-2 text-[14px] font-semibold text-slate-900 m-0">
+<iconify-icon class="text-emerald-600" icon="solar:clipboard-check-bold" style="font-size:17px"></iconify-icon>
+              条件核对
+            </p>
+<ul class="mt-3.5 space-y-2.5 list-none p-0 m-0" id="checkList"></ul>
+</div>
+<!-- 提示卡 -->
+<div class="rounded-2xl border border-slate-200 bg-slate-900 p-6 text-white">
+<p class="flex items-center gap-2 text-[13px] font-semibold m-0">
+<iconify-icon class="text-emerald-400" icon="solar:flag-2-bold" style="font-size:16px"></iconify-icon>
+              还需要调整？
+            </p>
+<p class="mt-2 text-[12px] leading-5 text-slate-300 m-0">把「不想早起」「希望多两个室内点位」这类要求补充进去，重新生成一版。</p>
+<a class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-white hover:text-emerald-300 no-underline" href="home.html">
+              重新填写条件
+              <iconify-icon icon="solar:arrow-right-linear" style="font-size:14px"></iconify-icon>
+</a>
+</div>
+</aside>
+</div>
+</div>
+</main>
+</div>
+<!-- 出处详情浮层 -->
+<div aria-labelledby="modalTitle" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/55 px-6" id="sourceModal" role="dialog">
+<div class="modal-card w-full max-w-[560px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+<div class="flex items-start justify-between px-6 pt-5 pb-4 border-b border-slate-100">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+<iconify-icon icon="solar:document-text-bold" style="font-size:18px"></iconify-icon>
+</div>
+<div>
+<h2 class="text-[16px] font-bold text-slate-900 m-0" id="modalTitle">原文片段</h2>
+<p class="text-[11.5px] text-slate-500 mt-1 m-0" id="modalCite">正在读取出处…</p>
+</div>
+</div>
+<button aria-label="关闭出处浮层" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center" id="closeModalBtn" type="button">
+<iconify-icon icon="solar:close-circle-bold" style="font-size:20px"></iconify-icon>
+</button>
+</div>
+<div class="px-6 py-5">
+<div class="flex flex-wrap gap-1.5" id="modalTags"></div>
+<div class="mt-4 rounded-xl bg-slate-50 border border-slate-200 px-5 py-4">
+<p class="text-[13.5px] leading-7 text-slate-700 m-0 whitespace-pre-line" id="modalQuote">加载中…</p>
+</div>
+<div class="mt-4 flex items-center gap-2 text-[12px] text-slate-500">
+<iconify-icon class="text-slate-400" icon="solar:library-bold" style="font-size:14px"></iconify-icon>
+<span id="modalSource">来源：待补充</span>
+</div>
+</div>
+<div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+<p class="text-[11px] text-slate-400 m-0" id="modalMeta">片段信息加载中…</p>
+<button class="h-9 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[12.5px] font-medium" id="closeModalBtn2" type="button">
+        我知道了
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    var STORAGE_KEY = 'suiqian.query';
+    var WATCHDOG_MS = 90000;
+
+    var els = {
+      scroll: document.getElementById('scrollArea'),
+      statusBadge: document.getElementById('statusBadge'),
+      statusText: document.getElementById('statusText'),
+      planTitle: document.getElementById('planTitle'),
+      planIntro: document.getElementById('planIntro'),
+      chips: document.getElementById('chips'),
+      planSubtitle: document.getElementById('planSubtitle'),
+      planMeta: document.getElementById('planMeta'),
+      streamState: document.getElementById('streamState'),
+      streamStateText: document.getElementById('streamStateText'),
+      placeholder: document.getElementById('placeholder'),
+      stream: document.getElementById('planStream'),
+      errorBox: document.getElementById('errorBox'),
+      errorTitle: document.getElementById('errorTitle'),
+      errorText: document.getElementById('errorText'),
+      citeList: document.getElementById('citeList'),
+      citeCount: document.getElementById('citeCount'),
+      checkList: document.getElementById('checkList'),
+      stopBtn: document.getElementById('stopBtn'),
+      retryBtn: document.getElementById('retryBtn'),
+      retryBtn2: document.getElementById('retryBtn2'),
+      modal: document.getElementById('sourceModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalCite: document.getElementById('modalCite'),
+      modalQuote: document.getElementById('modalQuote'),
+      modalSource: document.getElementById('modalSource'),
+      modalMeta: document.getElementById('modalMeta'),
+      modalTags: document.getElementById('modalTags')
+    };
+
+    var state = {
+      query: null,
+      meta: null,
+      text: '',
+      pending: '',
+      done: false,
+      failed: false,
+      finished: false,
+      citeMap: {},
+      briefs: {},
+      chunkCache: {},
+      startedAt: 0,
+      chars: 0
+    };
+
+    var controller = null;
+    var pacer = null;
+    var watchdog = null;
+    var renderQueued = false;
+    var lastPaint = 0;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ---------- 条件读取与摘要 ----------
+    function readQuery() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function chip(icon, text) {
+      return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[12px] text-slate-600">'
+        + '<iconify-icon class="text-blue-500" icon="' + icon + '" style="font-size:13px"></iconify-icon>'
+        + escapeHtml(text) + '</span>';
+    }
+
+    function renderSummary() {
+      var q = state.query;
+      var companions = (q.companionLabels && q.companionLabels.length)
+        ? q.companionLabels
+        : ['未选择同行人员'];
+      var facilities = q.facilityLabels || [];
+      var weather = q.weatherLabels || [];
+
+      document.title = q.city + ' ' + q.days + ' 日行程 · 随行条件';
+      els.planTitle.textContent = '为您定制了' + q.city + ' ' + q.days + ' 日行程';
+      els.planSubtitle.textContent = q.city + ' ' + q.days + ' 日行程草稿';
+
+      var intro = '已按「' + companions.join(' + ') + '」同行、步行强度「' + (q.walkingLevel || '不限') + '」';
+      if (facilities.length) intro += '、需要' + facilities.join('与');
+      if (weather.length) intro += '、天气' + weather.join('、');
+      intro += '的约束，从攻略库中检索片段并逐条标注出处。';
+      els.planIntro.textContent = intro;
+
+      var chips = [chip('solar:map-point-bold', q.city), chip('solar:calendar-bold', q.days + ' 天')];
+      chips.push(chip('solar:users-group-rounded-bold', companions.join(' / ')));
+      chips.push(chip('solar:walking-round-bold', '步行强度：' + (q.walkingLevel || '不限')));
+      if (facilities.length) chips.push(chip('solar:buildings-2-bold', facilities.join(' / ')));
+      if (weather.length) chips.push(chip('solar:cloud-sun-bold', weather.join(' / ')));
+      els.chips.innerHTML = chips.join('');
+    }
+
+    function renderChecklist() {
+      var q = state.query;
+      var items = [
+        '同行人员：' + ((q.companionLabels && q.companionLabels.length) ? q.companionLabels.join('、') : '未指定'),
+        '步行强度上限：' + (q.walkingLevel || '不限'),
+        '设施需求：' + ((q.facilityLabels && q.facilityLabels.length) ? q.facilityLabels.join('、') : '无特殊要求'),
+        '天气条件：' + ((q.weatherLabels && q.weatherLabels.length) ? q.weatherLabels.join('、') : '未指定')
+      ];
+      if (q.extraInput) items.push('补充说明：' + q.extraInput);
+
+      els.checkList.innerHTML = items.map(function (text) {
+        return '<li class="flex items-start gap-2 text-[12.5px] text-slate-600">'
+          + '<iconify-icon class="text-emerald-500 shrink-0 mt-0.5" icon="solar:check-circle-bold" style="font-size:14px"></iconify-icon>'
+          + '<span>' + escapeHtml(text) + '</span></li>';
+      }).join('');
+    }
+
+    // ---------- 流式文本渲染 ----------
+    function inline(text) {
+      var out = escapeHtml(text);
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // [片段N] → 可点击标签，N 会映射到 meta.chunkIds 里真实的 chunkId
+      out = out.replace(/\[片段\s*(\d+)\]/g, function (m, num) {
+        return '<button type="button" class="cite" data-cite="' + num + '" aria-label="查看片段 ' + num + ' 原文">[片段' + num + ']</button>';
+      });
+      return out;
+    }
+
+    function dayHeading(line) {
+      var match = line.match(/^Day\s*(\d+)\s*[·:：-]?\s*(.*)$/i);
+      if (!match) return '';
+      var index = match[1];
+      var rest = match[2].trim();
+      return '<div class="day"><span class="day-badge">D' + index + '</span>'
+        + '<span class="day-text">' + inline(rest || ('Day ' + index)) + '</span></div>';
+    }
+
+    function listItem(line) {
+      var content = line.replace(/^([-*•]|\d+[.、)])\s+/, '');
+      var slot = '';
+      var match = content.match(/^(上午|下午|晚上|中午|清晨|傍晚)\s*(\d{1,2}[:：]\d{2})?\s*[·:：-]?\s*([\s\S]*)$/);
+      if (match) {
+        slot = '<span class="slot">' + match[1] + (match[2] ? ' ' + match[2].replace('：', ':') : '') + '</span>';
+        content = match[3];
+      }
+      return '<li>' + slot + inline(content) + '</li>';
+    }
+
+    function renderMarkdown(text) {
+      var lines = String(text).replace(/\r\n/g, '\n').split('\n');
+      var html = [];
+      var inList = false;
+
+      function closeList() {
+        if (inList) {
+          html.push('</ul>');
+          inList = false;
+        }
+      }
+
+      for (var i = 0; i < lines.length; i += 1) {
+        var line = lines[i].trim();
+        if (!line) {
+          closeList();
+          continue;
+        }
+
+        var sec = line.match(/^【(.+?)】$/);
+        if (sec) {
+          closeList();
+          html.push('<h3 class="sec">' + escapeHtml(sec[1]) + '</h3>');
+          continue;
+        }
+
+        if (/^Day\s*\d+/i.test(line)) {
+          closeList();
+          html.push(dayHeading(line));
+          continue;
+        }
+
+        if (/^#{1,6}\s+/.test(line)) {
+          closeList();
+          html.push('<h3 class="sec">' + inline(line.replace(/^#{1,6}\s+/, '')) + '</h3>');
+          continue;
+        }
+
+        if (/^([-*•]|\d+[.、)])\s+/.test(line)) {
+          if (!inList) {
+            html.push('<ul>');
+            inList = true;
+          }
+          html.push(listItem(line));
+          continue;
+        }
+
+        closeList();
+        html.push('<p>' + inline(line) + '</p>');
+      }
+
+      closeList();
+      return html.join('');
+    }
+
+    function nearBottom() {
+      var el = els.scroll;
+      return el.scrollHeight - el.scrollTop - el.clientHeight < 220;
+    }
+
+    function paint() {
+      var stick = nearBottom();
+      els.placeholder.classList.add('hidden');
+      els.stream.classList.remove('hidden');
+      els.stream.innerHTML = renderMarkdown(state.text) + (state.finished ? '' : '<span class="caret"></span>');
+      if (stick) els.scroll.scrollTop = els.scroll.scrollHeight;
+    }
+
+    function schedulePaint() {
+      if (renderQueued) return;
+      renderQueued = true;
+      window.requestAnimationFrame(function () {
+        renderQueued = false;
+        var now = window.performance ? window.performance.now() : Date.now();
+        if (now - lastPaint < 45) {
+          schedulePaint();
+          return;
+        }
+        lastPaint = now;
+        paint();
+      });
+    }
+
+    // ---------- SSE ----------
+    function handleFrame(raw) {
+      var event = 'message';
+      var dataLines = [];
+      raw.split(/\r?\n/).forEach(function (line) {
+        if (!line || line.charAt(0) === ':') return; // 跳过 keep-alive 注释行
+        if (line.indexOf('event:') === 0) {
+          event = line.slice(6).trim();
+        } else if (line.indexOf('data:') === 0) {
+          dataLines.push(line.slice(5).replace(/^ /, ''));
+        }
+      });
+      if (!dataLines.length) return;
+
+      var data;
+      try {
+        data = JSON.parse(dataLines.join('\n'));
+      } catch (err) {
+        return;
+      }
+      onEvent(event, data);
+    }
+
+    function onEvent(event, data) {
+      if (event === 'meta') {
+        state.meta = data;
+        state.citeMap = {};
+        (data.chunkIds || []).forEach(function (id, index) {
+          state.citeMap[String(index + 1)] = id;
+        });
+        (data.chunkBrief || []).forEach(function (brief) {
+          state.briefs[String(brief.index)] = brief;
+        });
+        renderCiteList();
+        els.streamStateText.textContent = '已召回 ' + data.retrievedChunks + ' 条片段';
+        els.planMeta.textContent = '模型 ' + (data.model || 'deepseek') + ' · 引用 ' + data.retrievedChunks + ' 条原文片段';
+        return;
+      }
+
+      if (event === 'chunk') {
+        if (!data.text) return;
+        state.pending += data.text;
+        state.chars += data.text.length;
+        startPacer();
+        return;
+      }
+
+      if (event === 'done') {
+        state.done = true;
+        startPacer(); // 让剩余字符继续吐完
+        return;
+      }
+
+      if (event === 'error') {
+        state.failed = true;
+        state.done = true;
+        showError(data);
+        return;
+      }
+    }
+
+    function startPacer() {
+      if (pacer) return;
+      pacer = window.setInterval(function () {
+        if (state.pending) {
+          var step = Math.max(1, Math.ceil(state.pending.length / 48));
+          state.text += state.pending.slice(0, step);
+          state.pending = state.pending.slice(step);
+          schedulePaint();
+          return;
+        }
+        if (state.done) finish();
+      }, 18);
+    }
+
+    function stopStreaming() {
+      if (controller) controller.abort();
+      state.done = true;
+      state.pending = '';
+      finish(true);
+    }
+
+    function finish(manual) {
+      if (state.finished) return;
+      if (state.pending && !manual) return; // 还有积压字符时先吐完
+
+      state.finished = true;
+      if (pacer) {
+        window.clearInterval(pacer);
+        pacer = null;
+      }
+      if (watchdog) {
+        window.clearTimeout(watchdog);
+        watchdog = null;
+      }
+
+      paint();
+
+      els.stopBtn.classList.add('hidden');
+      els.retryBtn.classList.remove('hidden');
+      els.streamStateText.textContent = manual ? '已停止' : '生成完成';
+      els.streamState.querySelector('iconify-icon').setAttribute(
+        'icon',
+        manual ? 'solar:pause-circle-bold' : 'solar:check-circle-bold'
+      );
+      els.streamState.querySelector('iconify-icon').className = manual ? 'text-amber-500' : 'text-emerald-500';
+
+      if (state.failed) {
+        els.statusText.textContent = '未能生成行程';
+        return;
+      }
+
+      var seconds = Math.max(1, Math.round((Date.now() - state.startedAt) / 1000));
+      els.statusText.textContent = (manual ? '已停止生成' : '生成完成') + ' · 共引用 '
+        + ((state.meta && state.meta.retrievedChunks) || 0) + ' 条原文片段 · 用时 ' + seconds + ' 秒';
+      els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium '
+        + (manual ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700');
+      els.planMeta.textContent = '共 ' + state.chars + ' 字 · 用时 ' + seconds + ' 秒 · 每条建议均可溯源';
+    }
+
+    function showError(data) {
+      if (pacer) {
+        window.clearInterval(pacer);
+        pacer = null;
+      }
+      if (watchdog) {
+        window.clearTimeout(watchdog);
+        watchdog = null;
+      }
+      state.finished = true;
+      state.failed = true;
+
+      var type = (data && data.type) || 'agent_error';
+      var title = '生成失败';
+      var message = (data && data.message) || '请稍后重试。';
+
+      if (type === 'no_result') {
+        title = '攻略库暂未覆盖这个条件';
+        message = message + '。目前可选的城市包括杭州，换一个城市或放宽条件再试试。';
+      } else if (type === 'invalid_query') {
+        title = '还缺一个目的地';
+      } else if (type === 'timeout') {
+        title = '等了太久，先停下了';
+      }
+
+      els.placeholder.classList.add('hidden');
+      els.errorBox.classList.remove('hidden');
+      if (state.text) els.stream.classList.remove('hidden');
+      els.errorTitle.textContent = title;
+      els.errorText.textContent = message;
+
+      els.statusText.textContent = title;
+      els.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium bg-rose-50 border-rose-200 text-rose-700';
+      els.streamStateText.textContent = '已中断';
+      els.stopBtn.classList.add('hidden');
+      els.retryBtn.classList.remove('hidden');
+      if (!(state.meta && state.meta.chunkIds && state.meta.chunkIds.length)) {
+        els.citeCount.textContent = '0 条片段';
+      }
+    }
+
+    function renderCiteList() {
+      var ids = (state.meta && state.meta.chunkIds) || [];
+      if (!ids.length) {
+        els.citeList.innerHTML = '<p class="text-[12px] text-slate-400 m-0">本次没有召回片段</p>';
+        els.citeCount.textContent = '0 条片段';
+        return;
+      }
+
+      els.citeCount.textContent = ids.length + ' 条片段';
+      els.citeList.innerHTML = ids.map(function (id, index) {
+        var n = String(index + 1);
+        var brief = state.briefs[n] || {};
+        var title = brief.location || ('片段 ' + n);
+        var source = brief.source || '来源待补充';
+        var walking = brief.walkingLevel ? ' · 步行' + brief.walkingLevel : '';
+        return '<button class="cite-row w-full text-left px-3 py-2.5 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition" data-cite="' + n + '" type="button">'
+          + '<div class="flex items-center justify-between">'
+          + '<span class="text-[12.5px] font-medium text-slate-800">[片段' + n + '] ' + escapeHtml(title) + '</span>'
+          + '<iconify-icon class="text-slate-300" icon="solar:alt-arrow-right-linear" style="font-size:14px"></iconify-icon>'
+          + '</div>'
+          + '<p class="mt-1 text-[11px] text-slate-500 m-0">' + escapeHtml(source + walking) + '</p>'
+          + '</button>';
+      }).join('');
+    }
+
+    async function start() {
+      state.startedAt = Date.now();
+      controller = new AbortController();
+
+      watchdog = window.setTimeout(function () {
+        showError({ type: 'timeout', message: '超过 90 秒没有收到完整结果，可以先看看已生成的部分，或重试一次' });
+        if (controller) controller.abort();
+      }, WATCHDOG_MS);
+
+      var payload = {
+        city: state.query.city,
+        days: state.query.days,
+        companions: state.query.companions,
+        walkingLevel: state.query.walkingLevel,
+        facilityNeeds: state.query.facilityNeeds,
+        weather: state.query.weather,
+        extraInput: state.query.extraInput
+      };
+
+      try {
+        var res = await fetch('/api/query/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        if (!res.ok || !res.body) {
+          throw new Error('HTTP ' + res.status);
+        }
+
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder('utf-8');
+        var buffer = '';
+
+        while (true) {
+          var chunk = await reader.read();
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+
+          var index;
+          while ((index = buffer.indexOf('\n\n')) >= 0) {
+            handleFrame(buffer.slice(0, index));
+            buffer = buffer.slice(index + 2);
+          }
+        }
+
+        if (buffer.trim()) handleFrame(buffer);
+        state.done = true;
+        startPacer();
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('[stream failed]', err);
+        showError({ type: 'agent_error', message: '连接后端失败，请确认服务已启动（默认 http://localhost:3000）后重试' });
+      }
+    }
+
+    // ---------- 出处浮层 ----------
+    function openModal(n) {
+      els.modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      els.modalTitle.textContent = '片段 ' + n;
+      els.modalCite.textContent = '正在读取出处…';
+      els.modalQuote.textContent = '加载中…';
+      els.modalSource.textContent = '来源：待补充';
+      els.modalMeta.textContent = '片段信息加载中…';
+      els.modalTags.innerHTML = '';
+
+      var chunkId = state.citeMap[n];
+      if (!chunkId) {
+        els.modalCite.textContent = '引用片段 [片段' + n + ']';
+        els.modalQuote.textContent = '出处暂不可用：本次检索没有返回该片段。';
+        els.modalMeta.textContent = '未能匹配到 chunkId';
+        return;
+      }
+
+      var cached = state.chunkCache[chunkId];
+      if (cached) {
+        fillModal(n, cached);
+        return;
+      }
+
+      fetch('/api/chunks/' + encodeURIComponent(chunkId))
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (chunk) {
+          state.chunkCache[chunkId] = chunk;
+          fillModal(n, chunk);
+        })
+        .catch(function (err) {
+          console.warn('[chunk failed]', err);
+          els.modalCite.textContent = '引用片段 [片段' + n + ']';
+          els.modalQuote.textContent = '出处暂不可用，请稍后重试。';
+          els.modalMeta.textContent = chunkId;
+        });
+    }
+
+    function fillModal(n, chunk) {
+      var crowdLabel = { elderly: '老人', child: '小孩', adult: '成人', pet: '宠物' };
+      var tags = [
+        ['solar:walking-round-bold', '步行强度：' + (chunk.walkingLevel || '未知'), 'emerald'],
+        ['solar:baby-bold', '母婴：' + (chunk.babyFacility || '未知'), 'blue'],
+        ['solar:accessibility-bold', '无障碍：' + (chunk.accessibility || '未知'), 'blue']
+      ];
+      if (chunk.suitableCrowd && chunk.suitableCrowd.length) {
+        tags.push([
+          'solar:users-group-rounded-bold',
+          '适合：' + chunk.suitableCrowd.map(function (c) { return crowdLabel[c] || c; }).join(' / '),
+          'blue'
+        ]);
+      }
+
+      els.modalTitle.textContent = (chunk.location || '原文片段') + '（原文摘录）';
+      els.modalCite.textContent = '引用片段 [片段' + n + '] · ' + (chunk.source || '来源待补充');
+      els.modalQuote.textContent = chunk.content || '该片段没有正文内容。';
+      els.modalSource.textContent = '来源：' + (chunk.source || '来源待补充')
+        + (chunk.sourceRef ? '（' + chunk.sourceRef + '）' : '');
+      els.modalMeta.textContent = '片段 ' + chunk.chunkId + (chunk.textId ? ' · 原文 ' + chunk.textId : '');
+
+      els.modalTags.innerHTML = tags.map(function (tag) {
+        var tone = tag[2] === 'emerald'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+          : 'bg-blue-50 text-blue-700 border-blue-100';
+        return '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] ' + tone + '">'
+          + '<iconify-icon icon="' + tag[0] + '" style="font-size:12px"></iconify-icon>'
+          + escapeHtml(tag[1]) + '</span>';
+      }).join('');
+    }
+
+    function closeModal() {
+      els.modal.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    // ---------- 事件绑定 ----------
+    document.addEventListener('click', function (event) {
+      var el = event.target.closest ? event.target.closest('[data-cite]') : null;
+      if (!el) return;
+      event.preventDefault();
+      openModal(el.getAttribute('data-cite'));
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalBtn2').addEventListener('click', closeModal);
+    els.modal.addEventListener('click', function (event) {
+      if (event.target === els.modal) closeModal();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && els.modal.classList.contains('is-open')) closeModal();
+    });
+
+    els.stopBtn.addEventListener('click', stopStreaming);
+    els.retryBtn.addEventListener('click', function () { window.location.reload(); });
+    els.retryBtn2.addEventListener('click', function () { window.location.reload(); });
+
+    // ---------- 启动 ----------
+    state.query = readQuery();
+
+    if (!state.query || !state.query.city) {
+      els.planTitle.textContent = '先说一下这趟怎么走';
+      els.planIntro.textContent = '结果页需要城市、天数、同行人员这些条件才能发起检索，回首页填一次就好。';
+      els.chips.innerHTML = '';
+      els.checkList.innerHTML = '<li class="flex items-start gap-2 text-[12.5px] text-slate-500">'
+        + '<iconify-icon class="text-slate-400 shrink-0 mt-0.5" icon="solar:info-circle-bold" style="font-size:14px"></iconify-icon>'
+        + '<span>尚未读取到条件</span></li>';
+      els.stopBtn.classList.add('hidden');
+      els.retryBtn.classList.add('hidden');
+      els.citeList.innerHTML = '<p class="text-[12px] text-slate-400 m-0">等待条件…</p>';
+      els.citeCount.textContent = '0 条片段';
+      showError({ type: 'invalid_query', message: '本地没有找到条件快照，可能是在新标签页直接打开了结果页' });
+      return;
+    }
+
+    renderSummary();
+    renderChecklist();
+    start();
+  })();
+</script>
+</body>
+</html>

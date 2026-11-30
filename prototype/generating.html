@@ -5,8 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>随行条件 · 正在生成行程</title>
-<script src="vendor/tailwindcss.js"></script>
-<script src="vendor/iconify-icon.min.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
 <style>
   body {
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -51,7 +51,7 @@
 <!-- 简化搜索栏 -->
 <div class="flex-1 max-w-[560px] hidden md:flex items-center gap-2 h-10 px-3 rounded-lg bg-slate-50 border border-slate-200">
 <iconify-icon class="text-slate-400" icon="solar:magnifer-bold" style="font-size:16px"></iconify-icon>
-<div class="flex items-center gap-2 text-[13px] text-slate-700" id="quickSummary">
+<div class="flex items-center gap-2 text-[13px] text-slate-700">
 <span class="font-medium">杭州</span>
 <span class="text-slate-300">·</span>
 <span>2 天</span>
@@ -79,8 +79,8 @@
 <span class="absolute -right-0.5 -bottom-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
 </div>
 <div>
-<h1 class="text-[18px] font-bold text-slate-900 m-0" id="genTitle">正在为您生成杭州 2 日轻松游</h1>
-<p class="text-[12.5px] text-slate-500 mt-1 m-0" id="genSub">基于老人、小孩、成人的同行条件与步行强度「低」进行检索与排程</p>
+<h1 class="text-[18px] font-bold text-slate-900 m-0">正在为您生成杭州 2 日轻松游</h1>
+<p class="text-[12.5px] text-slate-500 mt-1 m-0">基于老人、小孩、成人的同行条件与步行强度「低」进行检索与排程</p>
 </div>
 </div>
 <div class="text-right shrink-0">
@@ -172,44 +172,7 @@
     var hitNum = document.getElementById('hitNum');
     var rateNum = document.getElementById('rateNum');
 
-    // 转场页只负责展示条件与动画，真正的请求由 result.html 发起
-    var STORAGE_KEY = 'suiqian.query';
-    var query = null;
-    try {
-      query = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    } catch (err) {
-      query = null;
-    }
-
-    var city = (query && query.city) || '杭州';
-    var days = (query && query.days) || 2;
-    var companionLabels = (query && query.companionLabels && query.companionLabels.length)
-      ? query.companionLabels
-      : ['老人', '小孩', '成人'];
-    var facilityLabels = (query && query.facilityLabels) || [];
-    var walk = (query && query.walkingLevel) || '低';
-
-    var titleEl = document.getElementById('genTitle');
-    var subEl = document.getElementById('genSub');
-    var quickEl = document.getElementById('quickSummary');
-
-    if (titleEl) titleEl.textContent = '正在为您生成' + city + ' ' + days + ' 日行程';
-    if (subEl) {
-      subEl.textContent = '基于' + companionLabels.join('、') + '的同行条件与步行强度「' + walk + '」进行检索与排程';
-    }
-    if (quickEl) {
-      var quickParts = [
-        '<span class="font-medium">' + city + '</span>',
-        '<span class="text-slate-300">·</span>',
-        '<span>' + days + ' 天</span>',
-        '<span class="text-slate-300">·</span>',
-        '<span>' + companionLabels.join(' + ') + '</span>',
-        '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] border border-blue-100">步行' + walk + '</span>'
-      ];
-      quickEl.innerHTML = quickParts.join('');
-    }
-
-    var fullText = '正在从攻略库中检索并生成……';
+    var fullText = '正在从 50 篇攻略中检索并生成……';
     var typeIndex = 0;
 
     // 打字机：首句循环呈现
@@ -235,16 +198,11 @@
     }
 
     var steps = [
-      {
-        at: 0,
-        text: '解析条件：' + companionLabels.join(' / ') + ' · 步行强度上限「' + walk + '」'
-          + (facilityLabels.length ? ' · 需要' + facilityLabels.join('与') : ''),
-        icon: 'solar:check-circle-bold'
-      },
-      { at: 420, text: '命中攻略《' + city + '家庭出行攻略（团队整理）》· 正在比对片段与条件匹配度', icon: 'solar:document-text-bold' },
-      { at: 820, text: '校验设施：' + (facilityLabels.length ? facilityLabels.join('、') + '可用性核对中' : '核对各点位步行强度'), icon: 'solar:buildings-2-bold' },
-      { at: 1180, text: '识别雨天备选：正在确认室内替代点位', icon: 'solar:check-circle-bold' },
-      { at: 1500, text: '排程完成，正在生成带出处的 ' + days + ' 日行程', icon: 'solar:route-bold' }
+      { at: 0, text: '解析条件：老人 / 小孩 / 成人 · 步行强度上限「低」· 需要母婴室与无障碍', icon: 'solar:check-circle-bold' },
+      { at: 420, text: '命中攻略《杭州两日亲子游攻略（团队整理）》· 西湖片段 2 与条件匹配度 96%', icon: 'solar:document-text-bold' },
+      { at: 820, text: '校验设施：西湖湖滨步道无障碍坡道可用，河坊街设有母婴室', icon: 'solar:buildings-2-bold' },
+      { at: 1180, text: '识别雨天备选：浙江省博物馆（室内 · 免费 · 电梯直达）', icon: 'solar:check-circle-bold' },
+      { at: 1500, text: '排程完成，正在生成带出处的 2 日行程', icon: 'solar:route-bold' }
     ];
 
     var scannedTimer = null;

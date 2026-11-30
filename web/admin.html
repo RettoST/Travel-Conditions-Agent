@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+
+<html class="w-full h-full" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>随行条件 · 攻略管理后台</title>
+<script src="vendor/tailwindcss.js"></script>
+<script src="vendor/iconify-icon.min.js"></script>
+<style>
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #F5F7FA;
+  }
+  .menu-item {
+    transition: all .15s ease;
+  }
+  .menu-item:hover {
+    background-color: #F8FAFC;
+  }
+  .menu-active {
+    background-color: #EFF4FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .menu-active .menu-icon {
+    color: #2563EB;
+  }
+  tbody tr:hover {
+    background-color: #F8FAFC;
+  }
+  #importModal {
+    display: none;
+  }
+  #importModal.is-open {
+    display: flex;
+  }
+  .drop-zone {
+    transition: all .15s ease;
+    cursor: pointer;
+  }
+  .drop-zone:hover {
+    border-color: #93B4F8;
+    background-color: #F8FAFF;
+  }
+  .drop-zone.is-drag {
+    border-color: #2563EB;
+    background-color: #EFF4FF;
+  }
+  .skel {
+    background: linear-gradient(90deg, #EEF2F7 25%, #F8FAFC 37%, #EEF2F7 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.3s ease infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+</style>
+</head>
+<body class="w-full h-full m-0 overflow-hidden flex items-center justify-center text-slate-800">
+<div class="w-full h-full max-w-[1440px] flex bg-[#F5F7FA] overflow-hidden">
+<!-- 左侧菜单 -->
+<aside class="w-[228px] shrink-0 bg-white border-r border-slate-200 flex flex-col">
+<div class="h-[64px] px-5 flex items-center border-b border-slate-100">
+<a class="flex items-center gap-2.5 no-underline" href="home.html">
+<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white">
+<iconify-icon icon="solar:compass-bold" style="font-size:18px"></iconify-icon>
+</div>
+<div class="leading-tight">
+<p class="text-[14px] font-bold text-slate-900 m-0">随行条件</p>
+<p class="text-[10px] text-slate-500 m-0">管理后台</p>
+</div>
+</a>
+</div>
+<div class="px-3 py-4">
+<p class="px-3 mb-2 text-[10.5px] font-medium text-slate-400 tracking-wider m-0">攻略库</p>
+<nav class="space-y-1">
+<button class="menu-item menu-active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 text-left" data-menu="guides" type="button">
+<iconify-icon class="menu-icon text-slate-400" icon="solar:folder-with-files-bold" style="font-size:16px"></iconify-icon>
+          攻略管理
+          <span class="ml-auto px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500" id="badgeGuides">–</span>
+</button>
+<button class="menu-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 text-left" data-menu="snippets" type="button">
+<iconify-icon class="menu-icon text-slate-400" icon="solar:document-add-bold" style="font-size:16px"></iconify-icon>
+          片段预览
+          <span class="ml-auto px-1.5 py-0.5 rounded bg-slate-100 text-[10px] text-slate-500" id="badgeSnippets">–</span>
+</button>
+<button class="menu-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 text-left" data-menu="logs" type="button">
+<iconify-icon class="menu-icon text-slate-400" icon="solar:history-bold" style="font-size:16px"></iconify-icon>
+          调用日志
+        </button>
+</nav>
+</div>
+<div class="px-3 pb-4">
+<p class="px-3 mb-2 text-[10.5px] font-medium text-slate-400 tracking-wider m-0">快捷入口</p>
+<div class="space-y-1">
+<a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 no-underline" href="home.html">
+<iconify-icon class="text-slate-400" icon="solar:magic-stick-3-bold" style="font-size:16px"></iconify-icon>
+          新建行程
+        </a>
+<a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 no-underline" href="result.html">
+<iconify-icon class="text-slate-400" icon="solar:route-bold" style="font-size:16px"></iconify-icon>
+          结果页预览
+        </a>
+<a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 no-underline" href="source_modal.html">
+<iconify-icon class="text-slate-400" icon="solar:eye-bold" style="font-size:16px"></iconify-icon>
+          出处浮层预览
+        </a>
+</div>
+</div>
+<div class="mt-auto px-3 pb-4">
+<div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+<div class="flex items-center justify-between">
+<p class="text-[11.5px] font-semibold text-slate-700 m-0">预处理服务</p>
+<span class="inline-flex items-center gap-1 text-[10px] text-emerald-600" id="prepStatus">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>正常
+          </span>
+</div>
+<div class="mt-2 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+<div class="h-full w-0 bg-emerald-500 rounded-full transition-all duration-500" id="prepBar"></div>
+</div>
+<p class="mt-1.5 text-[10px] text-slate-500 m-0" id="prepText">正在读取数据源…</p>
+</div>
+<div class="mt-3 flex items-center gap-2 px-1">
+<span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold flex items-center justify-center">林</span>
+<div class="leading-tight">
+<p class="text-[12px] font-medium text-slate-800 m-0">林女士</p>
+<p class="text-[10px] text-slate-400 m-0">运营管理员</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- 右侧内容 -->
+<div class="flex-1 min-w-0 flex flex-col overflow-hidden">
+<!-- 顶栏 -->
+<header class="shrink-0 h-[64px] bg-white border-b border-slate-200 flex items-center justify-between px-7">
+<div class="flex items-center gap-2 text-[12.5px] text-slate-500">
+<span>攻略库</span>
+<iconify-icon icon="solar:alt-arrow-right-linear" style="font-size:13px"></iconify-icon>
+<span class="text-slate-900 font-medium" id="breadcrumb">攻略管理</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="relative hidden md:block">
+<input class="w-[230px] h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-[12.5px] outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10" id="searchInput" placeholder="搜索攻略标题或城市" type="text"/>
+<iconify-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" icon="solar:magnifer-bold" style="font-size:14px"></iconify-icon>
+</div>
+<button class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-blue-600 flex items-center justify-center" type="button">
+<iconify-icon icon="solar:bell-bold" style="font-size:16px"></iconify-icon>
+</button>
+<a class="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium no-underline inline-flex items-center gap-1.5" href="home.html">
+<iconify-icon icon="solar:arrow-left-linear" style="font-size:14px"></iconify-icon>
+          返回前台
+        </a>
+</div>
+</header>
+<!-- 内容滚动区 -->
+<main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden">
+<div class="px-7 py-6">
+<!-- 攻略管理面板 -->
+<section id="panelGuides">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<div>
+<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">攻略管理</h1>
+<p class="mt-1.5 text-[12.5px] text-slate-500 m-0">导入长攻略后，系统会自动切分片段并校验步行强度、母婴与无障碍设施信息。</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-600 hover:border-blue-300 hover:text-blue-700 inline-flex items-center gap-1.5" id="refreshBtn" type="button">
+<iconify-icon icon="solar:refresh-bold" style="font-size:14px"></iconify-icon>
+                刷新状态
+              </button>
+<button class="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium shadow-sm shadow-blue-600/20 inline-flex items-center gap-1.5" id="importBtn" type="button">
+<iconify-icon icon="solar:upload-minimalistic-bold" style="font-size:15px"></iconify-icon>
+                导入长攻略
+              </button>
+</div>
+</div>
+<!-- 数据概览 -->
+<div class="mt-5 grid grid-cols-1 md:grid-cols-4 gap-4">
+<div class="bg-white rounded-xl border border-slate-200 p-4">
+<p class="text-[11.5px] text-slate-500 m-0">攻略总数</p>
+<p class="mt-1.5 text-[24px] font-bold text-slate-900 leading-none m-0" id="statGuides">–</p>
+<p class="mt-2 text-[11px] text-slate-400 m-0" id="statGuidesSub">读取中…</p>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-4">
+<p class="text-[11.5px] text-slate-500 m-0">预处理成功</p>
+<p class="mt-1.5 text-[24px] font-bold text-emerald-600 leading-none m-0" id="statSuccess">–</p>
+<p class="mt-2 text-[11px] text-slate-400 m-0" id="statSuccessSub">读取中…</p>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-4">
+<p class="text-[11.5px] text-slate-500 m-0">预处理失败</p>
+<p class="mt-1.5 text-[24px] font-bold text-rose-500 leading-none m-0" id="statFailed">–</p>
+<p class="mt-2 text-[11px] text-slate-400 m-0" id="statFailedSub">读取中…</p>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 p-4">
+<p class="text-[11.5px] text-slate-500 m-0">可用片段</p>
+<p class="mt-1.5 text-[24px] font-bold text-slate-900 leading-none m-0" id="statChunks">–</p>
+<p class="mt-2 text-[11px] text-slate-400 m-0" id="statChunksSub">读取中…</p>
+</div>
+</div>
+<!-- 表格卡片 -->
+<div class="mt-5 bg-white rounded-xl border border-slate-200 overflow-hidden">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-100">
+<div class="flex items-center gap-2">
+<p class="text-[13.5px] font-semibold text-slate-900 m-0">已导入攻略</p>
+<span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10.5px] text-slate-500" id="guideCount">读取中…</span>
+</div>
+<div class="flex items-center gap-2">
+<select class="h-8 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white text-[11.5px] text-slate-600 outline-none focus:border-blue-500" id="cityFilter">
+<option value="">全部城市</option>
+</select>
+<select class="h-8 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white text-[11.5px] text-slate-600 outline-none focus:border-blue-500" id="statusFilter">
+<option value="">全部状态</option>
+<option value="success">成功</option>
+<option value="failed">失败</option>
+</select>
+</div>
+</div>
+<div class="overflow-x-auto [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden">
+<table class="w-full text-left border-collapse min-w-[820px]">
+<thead>
+<tr class="bg-slate-50 text-[11.5px] text-slate-500">
+<th class="px-5 py-2.5 font-medium">攻略标题</th>
+<th class="px-4 py-2.5 font-medium w-[90px]">城市</th>
+<th class="px-4 py-2.5 font-medium w-[150px]">导入时间</th>
+<th class="px-4 py-2.5 font-medium w-[110px]">片段数</th>
+<th class="px-4 py-2.5 font-medium w-[140px]">预处理状态</th>
+<th class="px-5 py-2.5 font-medium w-[90px] text-right">操作</th>
+</tr>
+</thead>
+<tbody class="text-[12.5px] text-slate-700" id="guideTable"></tbody>
+</table>
+</div>
+<div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100">
+<p class="text-[11.5px] text-slate-500 m-0" id="pageInfo">读取中…</p>
+<div class="flex items-center gap-1" id="pager"></div>
+</div>
+</div>
+</section>
+<!-- 片段预览面板 -->
+<section class="hidden" id="panelSnippets">
+<div class="flex items-end justify-between gap-4">
+<div>
+<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">片段预览</h1>
+<p class="mt-1.5 text-[12.5px] text-slate-500 m-0">预处理生成的结构化片段，前台引用标记均指向这里的原文。</p>
+</div>
+<p class="text-[11.5px] text-slate-500 m-0" id="snippetMeta"></p>
+</div>
+<div class="mt-5 space-y-3" id="snippetList"></div>
+</section>
+<!-- 调用日志面板 -->
+<section class="hidden" id="panelLogs">
+<div class="flex items-end justify-between gap-4">
+<div>
+<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">调用日志</h1>
+<p class="mt-1.5 text-[12.5px] text-slate-500 m-0">本进程内真实发生的行程生成调用，按时间倒序。</p>
+</div>
+<button class="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-600 hover:border-blue-300 hover:text-blue-700 inline-flex items-center gap-1.5" id="logRefresh" type="button">
+<iconify-icon icon="solar:refresh-bold" style="font-size:14px"></iconify-icon>
+          刷新
+        </button>
+</div>
+<div class="mt-5 bg-white rounded-xl border border-slate-200 overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-50 text-[11.5px] text-slate-500">
+<th class="px-5 py-2.5 font-medium">调用时间</th>
+<th class="px-4 py-2.5 font-medium">输入条件</th>
+<th class="px-4 py-2.5 font-medium">召回片段</th>
+<th class="px-4 py-2.5 font-medium">耗时</th>
+<th class="px-5 py-2.5 font-medium text-right">状态</th>
+</tr>
+</thead>
+<tbody class="text-[12.5px] text-slate-700" id="logBody"></tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<!-- 导入长攻略弹层 -->
+<div aria-labelledby="importTitle" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/55 px-6" id="importModal" role="dialog">
+<div class="w-full max-w-[560px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+<div class="flex items-start justify-between px-6 pt-5 pb-4 border-b border-slate-100">
+<div>
+<h2 class="text-[16px] font-bold text-slate-900 m-0" id="importTitle">导入长攻略</h2>
+<p class="mt-1 text-[11.5px] text-slate-500 m-0">支持 Markdown / TXT，单篇不超过 20,000 字</p>
+</div>
+<button aria-label="关闭导入弹层" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center" id="importClose" type="button">
+<iconify-icon icon="solar:close-circle-bold" style="font-size:20px"></iconify-icon>
+</button>
+</div>
+<div class="px-6 py-5 space-y-4">
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importCity">所属城市</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importCity" placeholder="如：杭州" type="text"/>
+</div>
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importSource">来源</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importSource" placeholder="如：团队整理" type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importTitleInput">攻略标题</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importTitleInput" placeholder="如：杭州两日亲子游攻略" type="text"/>
+</div>
+<input accept=".md,.markdown,.txt,text/plain" class="hidden" id="importFile" type="file"/>
+<div class="drop-zone border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 px-5 py-6 text-center" id="importDrop">
+<iconify-icon class="text-blue-500" icon="solar:upload-minimalistic-bold" style="font-size:26px"></iconify-icon>
+<p class="mt-2 text-[12.5px] font-medium text-slate-700 m-0" id="dropText">将攻略文件拖到此处，或点击选择文件</p>
+<p class="mt-1 text-[11px] text-slate-400 m-0">导入后自动切分片段并校验设施信息</p>
+</div>
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importText">正文预览 / 也可直接粘贴</label>
+<textarea class="w-full h-32 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-[12px] leading-5 outline-none focus:border-blue-500 focus:bg-white resize-none" id="importText" placeholder="选择文件后这里会显示正文，也可以直接粘贴攻略内容"></textarea>
+</div>
+<p class="text-[11px] leading-5 text-slate-400 m-0" id="importHint">正文至少 50 字，导入后会立即切分为可检索片段。</p>
+</div>
+<div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+<button class="h-9 px-4 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-600 hover:border-slate-300" id="importCancel" type="button">取消</button>
+<button class="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium inline-flex items-center gap-1.5" id="importConfirm" type="button">开始导入</button>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    var API = {
+      stats: '/api/admin/stats',
+      guides: '/api/admin/guides',
+      chunks: '/api/admin/chunks',
+      logs: '/api/admin/logs',
+      importGuide: '/api/admin/import'
+    };
+
+    var state = {
+      stats: null,
+      guides: [],
+      chunks: [],
+      logs: [],
+      city: '',
+      status: '',
+      keyword: '',
+      page: 1,
+      pageSize: 8,
+      focusTextId: ''
+    };
+
+    var els = {
+      badges: { guides: document.getElementById('badgeGuides'), snippets: document.getElementById('badgeSnippets') },
+      prepBar: document.getElementById('prepBar'),
+      prepText: document.getElementById('prepText'),
+      statGuides: document.getElementById('statGuides'),
+      statGuidesSub: document.getElementById('statGuidesSub'),
+      statSuccess: document.getElementById('statSuccess'),
+      statSuccessSub: document.getElementById('statSuccessSub'),
+      statFailed: document.getElementById('statFailed'),
+      statFailedSub: document.getElementById('statFailedSub'),
+      statChunks: document.getElementById('statChunks'),
+      statChunksSub: document.getElementById('statChunksSub'),
+      guideTable: document.getElementById('guideTable'),
+      guideCount: document.getElementById('guideCount'),
+      pageInfo: document.getElementById('pageInfo'),
+      pager: document.getElementById('pager'),
+      cityFilter: document.getElementById('cityFilter'),
+      statusFilter: document.getElementById('statusFilter'),
+      searchInput: document.getElementById('searchInput'),
+      snippetList: document.getElementById('snippetList'),
+      snippetMeta: document.getElementById('snippetMeta'),
+      logBody: document.getElementById('logBody'),
+      breadcrumb: document.getElementById('breadcrumb')
+    };
+
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '—';
+      var d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      function p(n) { return n < 10 ? '0' + n : String(n); }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+        + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function fmtDuration(ms) {
+      if (!ms && ms !== 0) return '—';
+      if (ms < 1000) return ms + 'ms';
+      return (ms / 1000).toFixed(1) + 's';
+    }
+
+    async function getJSON(url) {
+      var res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    // ---------- 概览 ----------
+    function renderStats() {
+      var s = state.stats;
+      if (!s) return;
+
+      els.badges.guides.textContent = s.guides.total;
+      els.badges.snippets.textContent = s.chunks.total;
+
+      els.statGuides.textContent = s.guides.total;
+      els.statGuidesSub.textContent = '覆盖 ' + s.guides.cities + ' 个城市';
+
+      els.statSuccess.textContent = s.guides.success;
+      els.statSuccessSub.textContent = '成功率 ' + s.guides.successRate.toFixed(1) + '%';
+
+      els.statFailed.textContent = s.guides.failed;
+      els.statFailedSub.textContent = s.guides.failed ? '待人工复核' : '暂无失败记录';
+
+      els.statChunks.textContent = s.chunks.total;
+      els.statChunksSub.textContent = '篇均 ' + s.chunks.avgPerGuide + ' 条';
+
+      var rate = s.guides.total ? (s.guides.success / s.guides.total) * 100 : 0;
+      els.prepBar.style.width = Math.max(rate, 2) + '%';
+      els.prepBar.className = 'h-full rounded-full transition-all duration-500 '
+        + (s.guides.failed ? 'bg-amber-500' : 'bg-emerald-500');
+      els.prepText.textContent = '已处理 ' + s.guides.success + ' / ' + s.guides.total + ' 篇 · ' + s.storage;
+    }
+
+    function renderCityOptions() {
+      var s = state.stats;
+      if (!s) return;
+      var current = els.cityFilter.value;
+      els.cityFilter.innerHTML = '<option value="">全部城市</option>'
+        + s.cities.map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join('');
+      els.cityFilter.value = s.cities.indexOf(current) >= 0 ? current : '';
+    }
+
+    // ---------- 攻略表格 ----------
+    function filteredGuides() {
+      return state.guides.filter(function (g) {
+        if (state.city && g.city !== state.city) return false;
+        if (state.status && g.status !== state.status) return false;
+        if (state.keyword) {
+          var kw = state.keyword.toLowerCase();
+          var hit = String(g.title || '').toLowerCase().indexOf(kw) >= 0
+            || String(g.city || '').toLowerCase().indexOf(kw) >= 0;
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === 'success') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px]">'
+          + '<iconify-icon icon="solar:check-circle-bold" style="font-size:12px"></iconify-icon>成功</span>';
+      }
+      return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-100 text-[11px]">'
+        + '<iconify-icon icon="solar:close-circle-bold" style="font-size:12px"></iconify-icon>失败</span>';
+    }
+
+    function renderGuides() {
+      var rows = filteredGuides();
+      var totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      var start = (state.page - 1) * state.pageSize;
+      var pageRows = rows.slice(start, start + state.pageSize);
+
+      els.guideCount.textContent = '共 ' + rows.length + ' 条';
+
+      if (!pageRows.length) {
+        els.guideTable.innerHTML = '<tr><td class="px-5 py-12 text-center text-[12.5px] text-slate-400" colspan="6">'
+          + (state.guides.length ? '当前筛选条件下没有匹配的攻略' : '攻略库还是空的，点右上角「导入长攻略」加入第一篇')
+          + '</td></tr>';
+      } else {
+        els.guideTable.innerHTML = pageRows.map(function (g) {
+          var action = g.status === 'success'
+            ? '<button class="text-[12px] text-blue-600 hover:text-blue-700" data-action="preview" data-text="' + esc(g.textId) + '" type="button">预览</button>'
+            : '<button class="text-[12px] text-blue-600 hover:text-blue-700" data-action="reimport" data-city="' + esc(g.city) + '" type="button">重新导入</button>';
+          return '<tr class="border-t border-slate-100">'
+            + '<td class="px-5 py-3.5"><div class="flex items-center gap-2.5">'
+            + '<iconify-icon class="text-blue-500 shrink-0" icon="solar:document-text-bold" style="font-size:16px"></iconify-icon>'
+            + '<span class="font-medium text-slate-900">' + esc(g.title) + '</span></div></td>'
+            + '<td class="px-4 py-3.5 text-slate-600">' + esc(g.city || '—') + '</td>'
+            + '<td class="px-4 py-3.5 text-slate-500">' + fmtTime(g.importTime) + '</td>'
+            + '<td class="px-4 py-3.5 text-slate-600">' + g.chunkCount + '</td>'
+            + '<td class="px-4 py-3.5">' + statusBadge(g.status) + '</td>'
+            + '<td class="px-5 py-3.5 text-right">' + action + '</td>'
+            + '</tr>';
+        }).join('');
+      }
+
+      els.pageInfo.textContent = rows.length
+        ? '显示第 ' + (start + 1) + '–' + (start + pageRows.length) + ' 条，共 ' + rows.length + ' 条'
+        : '共 0 条';
+
+      var buttons = ['<button class="w-7 h-7 rounded-md border border-slate-200 text-slate-400 text-[12px] flex items-center justify-center disabled:opacity-40" data-page="prev" type="button"><iconify-icon icon="solar:alt-arrow-left-linear" style="font-size:13px"></iconify-icon></button>'];
+      for (var i = 1; i <= totalPages; i += 1) {
+        if (totalPages > 6 && i > 2 && i < totalPages - 1 && Math.abs(i - state.page) > 1) {
+          if (i === 3) buttons.push('<span class="px-1 text-[11.5px] text-slate-400">…</span>');
+          continue;
+        }
+        buttons.push('<button class="w-7 h-7 rounded-md text-[11.5px] ' + (i === state.page
+          ? 'bg-blue-600 text-white font-medium'
+          : 'border border-slate-200 text-slate-600 hover:border-blue-300') + '" data-page="' + i + '" type="button">' + i + '</button>');
+      }
+      buttons.push('<button class="w-7 h-7 rounded-md border border-slate-200 text-slate-500 text-[12px] flex items-center justify-center disabled:opacity-40" data-page="next" type="button"><iconify-icon icon="solar:alt-arrow-right-linear" style="font-size:13px"></iconify-icon></button>');
+      els.pager.innerHTML = buttons.join('');
+
+      els.pager.querySelectorAll('[data-page]').forEach(function (btn) {
+        var val = btn.getAttribute('data-page');
+        var disabled = (val === 'prev' && state.page === 1)
+          || (val === 'next' && state.page === totalPages)
+          || totalPages <= 1;
+        btn.disabled = disabled;
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          if (val === 'prev') state.page -= 1;
+          else if (val === 'next') state.page += 1;
+          else state.page = Number(val);
+          renderGuides();
+        });
+      });
+    }
+
+    // ---------- 片段预览 ----------
+    function renderSnippets() {
+      var list = state.chunks;
+      if (state.focusTextId) {
+        var byGuide = list.filter(function (c) { return c.textId === state.focusTextId; });
+        if (byGuide.length) list = byGuide;
+      }
+
+      els.snippetMeta.textContent = list.length ? '共 ' + list.length + ' 条片段' : '';
+
+      if (!list.length) {
+        els.snippetList.innerHTML = '<div class="bg-white rounded-xl border border-slate-200 px-5 py-12 text-center text-[12.5px] text-slate-400">还没有片段，先导入一篇攻略再来看看</div>';
+        return;
+      }
+
+      els.snippetList.innerHTML = list.map(function (c, i) {
+        var lines = String(c.content || '').split('\n').filter(function (l) { return l.trim(); });
+        var heading = c.location || lines[0] || '未命名片段';
+        var body = lines.length > 1 ? lines.slice(1).join('') : (lines[0] || '');
+        var tags = ['步行强度：' + (c.walkingLevel || '未知')];
+        tags.push('母婴：' + (c.babyFacility || '未知'));
+        tags.push('无障碍：' + (c.accessibility || '未知'));
+        if (c.suitableCrowd && c.suitableCrowd.length) {
+          var map = { elderly: '老人', child: '小孩', adult: '成人', pet: '宠物' };
+          tags.push('适合：' + c.suitableCrowd.map(function (x) { return map[x] || x; }).join('/'));
+        }
+        var tone = function (v) {
+          return v === '有' ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+            : v === '未知' ? 'bg-amber-50 text-amber-700 border-amber-100'
+              : 'bg-blue-50 text-blue-700 border-blue-100';
+        };
+        return '<div class="bg-white rounded-xl border border-slate-200 p-5">'
+          + '<div class="flex items-center justify-between gap-3">'
+          + '<p class="text-[13.5px] font-semibold text-slate-900 m-0">[' + (i + 1) + '] ' + esc(heading) + '</p>'
+          + '<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 text-[10.5px] shrink-0">来自：' + esc(c.source || '未知') + ' · ' + esc(c.city || '') + '</span>'
+          + '</div>'
+          + '<p class="mt-2.5 text-[12.5px] leading-6 text-slate-600 m-0">' + esc(body) + '</p>'
+          + '<div class="mt-3 flex flex-wrap gap-1.5">'
+          + tags.map(function (t, idx) {
+            var value = t.split('：')[1];
+            var cls = idx === 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : tone(value);
+            return '<span class="px-2 py-0.5 rounded-md border text-[10.5px] ' + cls + '">' + esc(t) + '</span>';
+          }).join('')
+          + '</div>'
+          + '<p class="mt-2.5 text-[10.5px] text-slate-400 m-0">chunkId：' + esc(c.chunkId) + ' · ' + esc(c.sourceRef || '') + '</p>'
+          + '</div>';
+      }).join('');
+    }
+
+    // ---------- 调用日志 ----------
+    function renderLogs() {
+      var items = state.logs;
+      if (!items.length) {
+        els.logBody.innerHTML = '<tr><td class="px-5 py-12 text-center text-[12.5px] text-slate-400" colspan="5">'
+          + '本次服务启动后还没有调用记录。去前台生成一次行程，这里就会出现真实数据。</td></tr>';
+        return;
+      }
+      var badge = {
+        completed: ['bg-emerald-50 text-emerald-700 border-emerald-100', '已完成'],
+        no_result: ['bg-amber-50 text-amber-700 border-amber-100', '无结果'],
+        error: ['bg-rose-50 text-rose-600 border-rose-100', '生成失败'],
+        aborted: ['bg-slate-100 text-slate-600 border-slate-200', '已中断'],
+        invalid: ['bg-slate-100 text-slate-600 border-slate-200', '条件不完整']
+      };
+      els.logBody.innerHTML = items.map(function (log) {
+        var b = badge[log.status] || ['bg-slate-100 text-slate-600 border-slate-200', log.status];
+        var people = (log.companions && log.companions.length) ? log.companions.join('/') : '未选同行';
+        return '<tr class="border-t border-slate-100">'
+          + '<td class="px-5 py-3.5 text-slate-500">' + fmtTime(log.at) + '</td>'
+          + '<td class="px-4 py-3.5">' + esc(log.city) + ' · ' + log.days + ' 天 · ' + esc(people) + ' · 步行' + esc(log.walkingLevel) + '</td>'
+          + '<td class="px-4 py-3.5">' + log.retrieved + ' 条</td>'
+          + '<td class="px-4 py-3.5 text-slate-500">' + fmtDuration(log.durationMs) + '</td>'
+          + '<td class="px-5 py-3.5 text-right"><span class="px-2 py-0.5 rounded-md border text-[11px] ' + b[0] + '">' + b[1] + '</span></td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    // ---------- 加载 ----------
+    async function loadStats() {
+      state.stats = await getJSON(API.stats);
+      renderStats();
+      renderCityOptions();
+    }
+
+    async function loadGuides() {
+      var data = await getJSON(API.guides);
+      state.guides = data.guides || [];
+      renderGuides();
+    }
+
+    async function loadChunks() {
+      var data = await getJSON(API.chunks + '?page=1&size=50');
+      state.chunks = data.items || [];
+      renderSnippets();
+    }
+
+    async function loadLogs() {
+      var data = await getJSON(API.logs);
+      state.logs = data.items || [];
+      renderLogs();
+    }
+
+    async function loadAll() {
+      try {
+        await Promise.all([loadStats(), loadGuides(), loadChunks()]);
+      } catch (err) {
+        console.error('[admin load failed]', err);
+        els.guideTable.innerHTML = '<tr><td class="px-5 py-12 text-center text-[12.5px] text-rose-500" colspan="6">读取失败：'
+          + esc(err.message) + '。请确认后端已启动（默认 http://localhost:3000）。</td></tr>';
+        els.pageInfo.textContent = '读取失败';
+      }
+    }
+
+    // ---------- 菜单 ----------
+    var panels = {
+      guides: document.getElementById('panelGuides'),
+      snippets: document.getElementById('panelSnippets'),
+      logs: document.getElementById('panelLogs')
+    };
+    var labels = { guides: '攻略管理', snippets: '片段预览', logs: '调用日志' };
+
+    function showPanel(key) {
+      Object.keys(panels).forEach(function (name) {
+        if (!panels[name]) return;
+        panels[name].classList.toggle('hidden', name !== key);
+      });
+      document.querySelectorAll('[data-menu]').forEach(function (btn) {
+        btn.classList.toggle('menu-active', btn.getAttribute('data-menu') === key);
+      });
+      if (els.breadcrumb) els.breadcrumb.textContent = labels[key] || '';
+      if (key === 'logs') loadLogs().catch(function () {});
+      if (key === 'snippets') loadChunks().catch(function () {});
+    }
+
+    document.querySelectorAll('[data-menu]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-menu') !== 'snippets') state.focusTextId = '';
+        showPanel(btn.getAttribute('data-menu'));
+      });
+    });
+
+    // ---------- 表格交互 ----------
+    els.guideTable.addEventListener('click', function (event) {
+      var btn = event.target.closest('button[data-action]');
+      if (!btn) return;
+      if (btn.getAttribute('data-action') === 'preview') {
+        state.focusTextId = btn.getAttribute('data-text') || '';
+        loadChunks().then(function () {
+          showPanel('snippets');
+        }).catch(function () {});
+      } else {
+        openImport(btn.getAttribute('data-city') || '');
+      }
+    });
+
+    els.cityFilter.addEventListener('change', function () {
+      state.city = els.cityFilter.value;
+      state.page = 1;
+      renderGuides();
+    });
+    els.statusFilter.addEventListener('change', function () {
+      state.status = els.statusFilter.value;
+      state.page = 1;
+      renderGuides();
+    });
+    els.searchInput.addEventListener('input', function () {
+      state.keyword = els.searchInput.value.trim();
+      state.page = 1;
+      renderGuides();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', function () {
+      loadAll();
+    });
+    document.getElementById('logRefresh').addEventListener('click', function () {
+      loadLogs().catch(function () {});
+    });
+
+    // ---------- 导入 ----------
+    var importModal = document.getElementById('importModal');
+    var importFile = document.getElementById('importFile');
+    var importText = document.getElementById('importText');
+    var importDrop = document.getElementById('importDrop');
+    var importHint = document.getElementById('importHint');
+    var dropText = document.getElementById('dropText');
+    var importConfirm = document.getElementById('importConfirm');
+
+    function openImport(city) {
+      document.getElementById('importCity').value = city || '';
+      document.getElementById('importSource').value = '';
+      document.getElementById('importTitleInput').value = '';
+      importText.value = '';
+      importHint.textContent = '正文至少 50 字，导入后会立即切分为可检索片段。';
+      importHint.className = 'text-[11px] leading-5 text-slate-400 m-0';
+      dropText.textContent = '将攻略文件拖到此处，或点击选择文件';
+      importModal.classList.add('is-open');
+    }
+    function closeImport() {
+      importModal.classList.remove('is-open');
+    }
+
+    document.getElementById('importBtn').addEventListener('click', function () { openImport(''); });
+    document.getElementById('importClose').addEventListener('click', closeImport);
+    document.getElementById('importCancel').addEventListener('click', closeImport);
+    importModal.addEventListener('click', function (event) {
+      if (event.target === importModal) closeImport();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && importModal.classList.contains('is-open')) closeImport();
+    });
+
+    function readFile(file) {
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        importHint.textContent = '文件超过 1MB，建议先精简正文';
+        importHint.className = 'text-[11px] leading-5 text-rose-500 m-0';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        importText.value = String(reader.result || '');
+        dropText.textContent = '已选择：' + file.name + '（' + importText.value.length + ' 字）';
+        importHint.textContent = '正文已读取，确认无误后点「开始导入」。';
+        importHint.className = 'text-[11px] leading-5 text-emerald-600 m-0';
+        if (!document.getElementById('importTitleInput').value) {
+          document.getElementById('importTitleInput').value = file.name.replace(/\.[^.]+$/, '');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    importDrop.addEventListener('click', function () { importFile.click(); });
+    importFile.addEventListener('change', function () { readFile(importFile.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (type) {
+      importDrop.addEventListener(type, function (e) {
+        e.preventDefault();
+        importDrop.classList.add('is-drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      importDrop.addEventListener(type, function (e) {
+        e.preventDefault();
+        importDrop.classList.remove('is-drag');
+      });
+    });
+    importDrop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+
+    importConfirm.addEventListener('click', async function () {
+      var payload = {
+        title: document.getElementById('importTitleInput').value.trim() || '未命名攻略',
+        city: document.getElementById('importCity').value.trim() || '未知',
+        source: document.getElementById('importSource').value.trim() || '来源待补充',
+        rawText: importText.value.trim()
+      };
+
+      if (payload.rawText.length < 50) {
+        importHint.textContent = '正文太短了，至少需要 50 个字';
+        importHint.className = 'text-[11px] leading-5 text-rose-500 m-0';
+        return;
+      }
+
+      importConfirm.disabled = true;
+      importConfirm.classList.add('opacity-70');
+      importConfirm.textContent = '导入中…';
+
+      try {
+        var res = await fetch(API.importGuide, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        closeImport();
+        await loadAll();
+        showPanel('guides');
+      } catch (err) {
+        importHint.textContent = '导入失败：' + err.message;
+        importHint.className = 'text-[11px] leading-5 text-rose-500 m-0';
+      } finally {
+        importConfirm.disabled = false;
+        importConfirm.classList.remove('opacity-70');
+        importConfirm.textContent = '开始导入';
+      }
+    });
+
+    loadAll();
+
+    // 支持 admin.html?panel=snippets / logs 直接落到对应面板
+    var initialPanel = new URLSearchParams(window.location.search).get('panel');
+    if (initialPanel && panels[initialPanel]) showPanel(initialPanel);
+  })();
+</script>
+</body>
+</html>

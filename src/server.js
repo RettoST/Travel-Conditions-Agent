@@ -14,7 +14,7 @@ app.use(express.json({ limit: '2mb' }));
 // 先托管 public（含旧的调试页），再托管高保真原型，
 // 这样 home.html / result.html 与 API 同源，SSE 不受 file:// 与跨域限制。
 app.use(express.static('public'));
-app.use(express.static('prototype'));
+app.use(express.static('web'));
 
 // 后台「调用日志」用的内存环形缓冲：只记本次进程内真实发生过的调用，
 // 不落盘、不伪造历史，重启后从空开始。
