@@ -7,27 +7,28 @@
 <title>随行条件 · 攻略管理后台</title>
 <script src="vendor/tailwindcss.js"></script>
 <script src="vendor/iconify-icon.min.js"></script>
+<link href="vendor/paper-theme.css" rel="stylesheet"/>
 <style>
   body {
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #F5F7FA;
+    background-color: var(--paper);
   }
   .menu-item {
     transition: all .15s ease;
   }
   .menu-item:hover {
-    background-color: #F8FAFC;
+    background-color: #F8F2E4;
   }
-  .menu-active {
-    background-color: #EFF4FF;
-    color: #1D4ED8;
+  body .menu-active {
+    background-color: #F8E5DF !important;
+    color: #8E2C20 !important;
     font-weight: 600;
+    box-shadow: inset 2px 0 0 #AE3B2C;
   }
-  .menu-active .menu-icon {
-    color: #2563EB;
+  body .menu-active .menu-icon {
+    color: #AE3B2C !important;
   }
   tbody tr:hover {
-    background-color: #F8FAFC;
+    background-color: #FBF6EA;
   }
   #importModal {
     display: none;
@@ -40,18 +41,18 @@
     cursor: pointer;
   }
   .drop-zone:hover {
-    border-color: #93B4F8;
-    background-color: #F8FAFF;
+    border-color: #B7A886;
+    background-color: #F8F2E4;
   }
   .drop-zone.is-drag {
-    border-color: #2563EB;
-    background-color: #EFF4FF;
+    border-color: #AE3B2C;
+    background-color: #F8E5DF;
   }
   .skel {
-    background: linear-gradient(90deg, #EEF2F7 25%, #F8FAFC 37%, #EEF2F7 63%);
+    background: linear-gradient(90deg, #EFE6D2 25%, #F9F4E8 37%, #EFE6D2 63%);
     background-size: 400% 100%;
     animation: shimmer 1.3s ease infinite;
-    border-radius: 6px;
+    border-radius: 2px;
   }
   @keyframes shimmer {
     0% { background-position: 100% 50%; }
@@ -64,14 +65,12 @@
 <!-- 左侧菜单 -->
 <aside class="w-[228px] shrink-0 bg-white border-r border-slate-200 flex flex-col">
 <div class="h-[64px] px-5 flex items-center border-b border-slate-100">
-<a class="flex items-center gap-2.5 no-underline" href="home.html">
-<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white">
-<iconify-icon icon="solar:compass-bold" style="font-size:18px"></iconify-icon>
-</div>
-<div class="leading-tight">
-<p class="text-[14px] font-bold text-slate-900 m-0">随行条件</p>
-<p class="text-[10px] text-slate-500 m-0">管理后台</p>
-</div>
+<a class="flex items-center gap-3 no-underline" href="home.html">
+<span class="w-9 h-9 rounded-full border-2 border-[#AE3B2C] text-[#AE3B2C] flex items-center justify-center serif font-bold text-[17px] -rotate-6 bg-[#FBF6EA]">随</span>
+<span class="leading-tight">
+<span class="block text-[15px] font-bold text-slate-900 serif">随行条件</span>
+<span class="block text-[10px] tracking-[.14em] text-[#8A7D63] mono mt-0.5">ADMIN CONSOLE</span>
+</span>
 </a>
 </div>
 <div class="px-3 py-4">
@@ -123,33 +122,24 @@
 </div>
 <p class="mt-1.5 text-[10px] text-slate-500 m-0" id="prepText">正在读取数据源…</p>
 </div>
-<div class="mt-3 flex items-center gap-2 px-1">
-<span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold flex items-center justify-center">林</span>
-<div class="leading-tight">
-<p class="text-[12px] font-medium text-slate-800 m-0">林女士</p>
-<p class="text-[10px] text-slate-400 m-0">运营管理员</p>
-</div>
-</div>
 </div>
 </aside>
 <!-- 右侧内容 -->
 <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
 <!-- 顶栏 -->
-<header class="shrink-0 h-[64px] bg-white border-b border-slate-200 flex items-center justify-between px-7">
+<header class="shrink-0 h-[64px] bg-[#FBF6EA] border-b border-[#D9CDB4] flex items-center justify-between px-7">
 <div class="flex items-center gap-2 text-[12.5px] text-slate-500">
+<span class="mono text-[10px] tracking-[.2em] text-[#AE3B2C] border border-[#AE3B2C] px-1.5 py-0.5 rounded-[2px] mr-1.5">ADMIN</span>
 <span>攻略库</span>
 <iconify-icon icon="solar:alt-arrow-right-linear" style="font-size:13px"></iconify-icon>
 <span class="text-slate-900 font-medium" id="breadcrumb">攻略管理</span>
 </div>
 <div class="flex items-center gap-2">
 <div class="relative hidden md:block">
-<input class="w-[230px] h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-[12.5px] outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10" id="searchInput" placeholder="搜索攻略标题或城市" type="text"/>
+<input class="w-[230px] h-9 pl-9 pr-3 rounded-lg border border-[#B7A886] bg-[#FFFDF7] text-[12.5px] outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10" id="searchInput" placeholder="搜索攻略标题或城市" type="text"/>
 <iconify-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" icon="solar:magnifer-bold" style="font-size:14px"></iconify-icon>
 </div>
-<button class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-blue-600 flex items-center justify-center" type="button">
-<iconify-icon icon="solar:bell-bold" style="font-size:16px"></iconify-icon>
-</button>
-<a class="h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium no-underline inline-flex items-center gap-1.5" href="home.html">
+<a class="h-9 px-3.5 rounded-lg border border-[#211D17] text-[#211D17] text-[12.5px] font-medium no-underline inline-flex items-center gap-1.5 hover:bg-[#211D17] hover:text-[#FDFAF2] transition" href="home.html">
 <iconify-icon icon="solar:arrow-left-linear" style="font-size:14px"></iconify-icon>
           返回前台
         </a>
@@ -162,7 +152,7 @@
 <section id="panelGuides">
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
 <div>
-<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">攻略管理</h1>
+<h1 class="serif text-[24px] font-bold text-slate-900 tracking-tight m-0">攻略管理</h1>
 <p class="mt-1.5 text-[12.5px] text-slate-500 m-0">导入长攻略后，系统会自动切分片段并校验步行强度、母婴与无障碍设施信息。</p>
 </div>
 <div class="flex items-center gap-2">
@@ -170,7 +160,7 @@
 <iconify-icon icon="solar:refresh-bold" style="font-size:14px"></iconify-icon>
                 刷新状态
               </button>
-<button class="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium shadow-sm shadow-blue-600/20 inline-flex items-center gap-1.5" id="importBtn" type="button">
+<button class="btn-ink h-9 px-4 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5" id="importBtn" type="button">
 <iconify-icon icon="solar:upload-minimalistic-bold" style="font-size:15px"></iconify-icon>
                 导入长攻略
               </button>
@@ -180,22 +170,22 @@
 <div class="mt-5 grid grid-cols-1 md:grid-cols-4 gap-4">
 <div class="bg-white rounded-xl border border-slate-200 p-4">
 <p class="text-[11.5px] text-slate-500 m-0">攻略总数</p>
-<p class="mt-1.5 text-[24px] font-bold text-slate-900 leading-none m-0" id="statGuides">–</p>
+<p class="mt-1.5 text-[26px] font-bold text-slate-900 leading-none m-0 mono" id="statGuides">–</p>
 <p class="mt-2 text-[11px] text-slate-400 m-0" id="statGuidesSub">读取中…</p>
 </div>
 <div class="bg-white rounded-xl border border-slate-200 p-4">
 <p class="text-[11.5px] text-slate-500 m-0">预处理成功</p>
-<p class="mt-1.5 text-[24px] font-bold text-emerald-600 leading-none m-0" id="statSuccess">–</p>
+<p class="mt-1.5 text-[26px] font-bold text-emerald-600 leading-none m-0 mono" id="statSuccess">–</p>
 <p class="mt-2 text-[11px] text-slate-400 m-0" id="statSuccessSub">读取中…</p>
 </div>
 <div class="bg-white rounded-xl border border-slate-200 p-4">
 <p class="text-[11.5px] text-slate-500 m-0">预处理失败</p>
-<p class="mt-1.5 text-[24px] font-bold text-rose-500 leading-none m-0" id="statFailed">–</p>
+<p class="mt-1.5 text-[26px] font-bold text-rose-500 leading-none m-0 mono" id="statFailed">–</p>
 <p class="mt-2 text-[11px] text-slate-400 m-0" id="statFailedSub">读取中…</p>
 </div>
 <div class="bg-white rounded-xl border border-slate-200 p-4">
 <p class="text-[11.5px] text-slate-500 m-0">可用片段</p>
-<p class="mt-1.5 text-[24px] font-bold text-slate-900 leading-none m-0" id="statChunks">–</p>
+<p class="mt-1.5 text-[26px] font-bold text-slate-900 leading-none m-0 mono" id="statChunks">–</p>
 <p class="mt-2 text-[11px] text-slate-400 m-0" id="statChunksSub">读取中…</p>
 </div>
 </div>
@@ -242,7 +232,7 @@
 <section class="hidden" id="panelSnippets">
 <div class="flex items-end justify-between gap-4">
 <div>
-<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">片段预览</h1>
+<h1 class="serif text-[24px] font-bold text-slate-900 tracking-tight m-0">片段预览</h1>
 <p class="mt-1.5 text-[12.5px] text-slate-500 m-0">预处理生成的结构化片段，前台引用标记均指向这里的原文。</p>
 </div>
 <p class="text-[11.5px] text-slate-500 m-0" id="snippetMeta"></p>
@@ -253,7 +243,7 @@
 <section class="hidden" id="panelLogs">
 <div class="flex items-end justify-between gap-4">
 <div>
-<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">调用日志</h1>
+<h1 class="serif text-[24px] font-bold text-slate-900 tracking-tight m-0">调用日志</h1>
 <p class="mt-1.5 text-[12.5px] text-slate-500 m-0">本进程内真实发生的行程生成调用，按时间倒序。</p>
 </div>
 <button class="h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-600 hover:border-blue-300 hover:text-blue-700 inline-flex items-center gap-1.5" id="logRefresh" type="button">
@@ -307,6 +297,16 @@
 <label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importTitleInput">攻略标题</label>
 <input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importTitleInput" placeholder="如：杭州两日亲子游攻略" type="text"/>
 </div>
+<div class="grid grid-cols-[1fr_150px] gap-3">
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importSourceUrl">原文链接（可选）</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importSourceUrl" placeholder="https://… 填了出处浮层可点「查看原文」" type="url"/>
+</div>
+<div>
+<label class="block text-[12.5px] font-medium text-slate-700 mb-1.5" for="importPublishedAt">发布日期</label>
+<input class="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-[13px] outline-none focus:border-blue-500 focus:bg-white" id="importPublishedAt" placeholder="如：2025-01-08" type="text"/>
+</div>
+</div>
 <input accept=".md,.markdown,.txt,text/plain" class="hidden" id="importFile" type="file"/>
 <div class="drop-zone border-2 border-dashed border-slate-200 rounded-xl bg-slate-50 px-5 py-6 text-center" id="importDrop">
 <iconify-icon class="text-blue-500" icon="solar:upload-minimalistic-bold" style="font-size:26px"></iconify-icon>
@@ -321,7 +321,7 @@
 </div>
 <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
 <button class="h-9 px-4 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-600 hover:border-slate-300" id="importCancel" type="button">取消</button>
-<button class="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[12.5px] font-medium inline-flex items-center gap-1.5" id="importConfirm" type="button">开始导入</button>
+<button class="btn-ink h-9 px-4 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5" id="importConfirm" type="button">开始导入</button>
 </div>
 </div>
 </div>
@@ -572,7 +572,9 @@
             return '<span class="px-2 py-0.5 rounded-md border text-[10.5px] ' + cls + '">' + esc(t) + '</span>';
           }).join('')
           + '</div>'
-          + '<p class="mt-2.5 text-[10.5px] text-slate-400 m-0">chunkId：' + esc(c.chunkId) + ' · ' + esc(c.sourceRef || '') + '</p>'
+          + '<p class="mt-2.5 text-[10.5px] text-slate-400 m-0">chunkId：' + esc(c.chunkId) + ' · ' + esc(c.sourceRef || '')
+          + (/^https?:\/\//i.test(c.sourceUrl || '') ? ' · <a class="underline decoration-dotted text-[#AE3B2C]" href="' + esc(c.sourceUrl) + '" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>' : '')
+          + '</p>'
           + '</div>';
       }).join('');
     }
@@ -718,6 +720,8 @@
     function openImport(city) {
       document.getElementById('importCity').value = city || '';
       document.getElementById('importSource').value = '';
+      document.getElementById('importSourceUrl').value = '';
+      document.getElementById('importPublishedAt').value = '';
       document.getElementById('importTitleInput').value = '';
       importText.value = '';
       importHint.textContent = '正文至少 50 字，导入后会立即切分为可检索片段。';
@@ -782,6 +786,8 @@
         title: document.getElementById('importTitleInput').value.trim() || '未命名攻略',
         city: document.getElementById('importCity').value.trim() || '未知',
         source: document.getElementById('importSource').value.trim() || '来源待补充',
+        sourceUrl: document.getElementById('importSourceUrl').value.trim(),
+        publishedAt: document.getElementById('importPublishedAt').value.trim(),
         rawText: importText.value.trim()
       };
 

@@ -1,0 +1,248 @@
+/* =====================================================================
+   随行条件 · 旅行手账 / 票据风 共用主题
+   供 home.html 之外的页面使用：覆盖 Tailwind 工具的冷色系、圆角与柔光投影，
+   统一成米白纸 + 墨黑 + 印章红的纸面票据风格。
+   ===================================================================== */
+
+:root {
+  --paper: #F3EBD9;
+  --paper-2: #F8F2E4;
+  --card: #FDFAF2;
+  --ink: #211D17;
+  --muted: #6B6252;
+  --line: #D9CDB4;
+  --line-strong: #B7A886;
+  --red: #AE3B2C;
+  --red-deep: #8E2C20;
+  --red-soft: #F8E5DF;
+  --green: #3F5B49;
+  --green-soft: #EAF0E9;
+}
+
+/* ---------- 纸面底 ---------- */
+html,
+body {
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+}
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(120, 100, 66, .18) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  opacity: .5;
+}
+.serif {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif !important;
+}
+.mono {
+  font-family: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace !important;
+}
+
+/* 让 Tailwind 的默认边框色也跟着纸面走 */
+body *,
+body ::before,
+body ::after {
+  border-color: var(--line);
+}
+
+/* 页面最外层原本的 #F5F7FA 底改为透明，露出纸纹 */
+body [class~="bg-[#F5F7FA]"] {
+  background-color: transparent !important;
+}
+
+/* ---------- 报头 / 导航（与 home 一致） ---------- */
+.paper-header {
+  background-color: #FBF6EA !important;
+  border-bottom: 3px double var(--ink) !important;
+}
+.nav-link {
+  position: relative;
+  padding: 6px 2px;
+  font-size: 13px;
+  color: var(--muted) !important;
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.nav-link:hover { color: var(--ink) !important; }
+.nav-link-active { color: var(--ink) !important; font-weight: 600; }
+.nav-link-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--red);
+}
+
+/* ---------- 文字色 ---------- */
+body .text-slate-900,
+body .text-slate-800 { color: var(--ink) !important; }
+body .text-slate-700 { color: #3A342A !important; }
+body .text-slate-600 { color: #4A4335 !important; }
+body .text-slate-500 { color: var(--muted) !important; }
+body .text-slate-400,
+body .text-slate-300 { color: #8A7D63 !important; }
+
+body .text-blue-500,
+body .text-blue-600 { color: var(--red) !important; }
+body .text-blue-700 { color: var(--red-deep) !important; }
+
+body .text-emerald-400,
+body .text-emerald-500,
+body .text-emerald-600,
+body .text-emerald-700 { color: var(--green) !important; }
+
+body .text-rose-500,
+body .text-rose-600 { color: var(--red) !important; }
+body .text-rose-700,
+body .text-rose-800 { color: var(--red-deep) !important; }
+
+body .text-amber-500,
+body .text-amber-700 { color: #9A6B1E !important; }
+
+/* ---------- 背景色 ---------- */
+body .bg-white { background-color: var(--card) !important; }
+body .bg-slate-50,
+body .bg-slate-50\/60 { background-color: var(--paper-2) !important; }
+body .bg-slate-100 { background-color: #F1E9D8 !important; }
+body .bg-slate-200 { background-color: #E6DCC6 !important; }
+body .bg-slate-800 { background-color: #3A342A !important; }
+body .bg-slate-900 { background-color: var(--ink) !important; }
+body .bg-slate-900\/55 { background-color: rgba(33, 29, 23, .58) !important; }
+
+body .bg-blue-50 { background-color: #FAEDE8 !important; }
+body .bg-blue-50\/40 { background-color: rgba(250, 237, 232, .55) !important; }
+body .bg-blue-100 { background-color: var(--red-soft) !important; }
+body .bg-blue-600 { background-color: var(--red) !important; }
+body .bg-blue-700 { background-color: var(--red-deep) !important; }
+
+body .bg-emerald-50 { background-color: var(--green-soft) !important; }
+body .bg-emerald-100 { background-color: #DCE7DB !important; }
+body .bg-emerald-500 { background-color: var(--green) !important; }
+
+body .bg-rose-50 { background-color: #FAEEE9 !important; }
+body .bg-rose-50\/60 { background-color: rgba(250, 238, 233, .75) !important; }
+body .bg-rose-100 { background-color: #F4DFD8 !important; }
+body .bg-rose-600 { background-color: var(--red) !important; }
+body .bg-rose-700 { background-color: var(--red-deep) !important; }
+
+body .bg-amber-50 { background-color: #FBF2DF !important; }
+body .bg-amber-500 { background-color: #B5852E !important; }
+
+/* 渐变一律压成实色（进度条、图标底） */
+body .bg-gradient-to-r,
+body .bg-gradient-to-br {
+  background-image: none !important;
+  background-color: var(--red) !important;
+}
+
+/* ---------- 边框色 ---------- */
+body .border-slate-100 { border-color: #E7DDC7 !important; }
+body .border-slate-200,
+body .border-slate-200\/80 { border-color: var(--line) !important; }
+body .border-slate-300 { border-color: var(--line-strong) !important; }
+
+body .border-blue-100,
+body .border-blue-200 { border-color: #E3C3B9 !important; }
+body .border-blue-300 { border-color: #D9A79C !important; }
+
+body .border-emerald-100,
+body .border-emerald-200 { border-color: #C6D5C4 !important; }
+
+body .border-rose-100,
+body .border-rose-200 { border-color: #E4C0B6 !important; }
+body .border-rose-300 { border-color: #D9A79C !important; }
+
+body .border-amber-100,
+body .border-amber-200 { border-color: #E3D2AC !important; }
+
+/* ---------- 圆角：方角票签 ---------- */
+body .rounded-2xl,
+body .rounded-xl { border-radius: 3px !important; }
+body .rounded-lg,
+body .rounded-md,
+body .rounded { border-radius: 2px !important; }
+
+/* ---------- 投影：硬边纸影 ---------- */
+body .shadow-sm,
+body .shadow,
+body .shadow-md,
+body .shadow-lg,
+body .shadow-2xl { box-shadow: 5px 5px 0 rgba(33, 29, 23, .10) !important; }
+body [class*="shadow-["] { box-shadow: 6px 6px 0 rgba(33, 29, 23, .12) !important; }
+
+/* 没挂 shadow 的白卡也补一层极浅的硬影 */
+body .bg-white.rounded-xl,
+body .bg-white.rounded-2xl { box-shadow: 4px 4px 0 rgba(33, 29, 23, .08) !important; }
+
+/* ---------- 交互态 ---------- */
+body .hover\:bg-slate-100:hover,
+body .hover\:bg-slate-50:hover { background-color: var(--paper-2) !important; }
+body .hover\:bg-blue-700:hover,
+body .hover\:bg-rose-700:hover { background-color: var(--red-deep) !important; }
+body .hover\:bg-slate-800:hover { background-color: #3A342A !important; }
+body .hover\:bg-blue-50\/40:hover { background-color: #FAEDE8 !important; }
+body .hover\:text-blue-600:hover,
+body .hover\:text-blue-700:hover { color: var(--red) !important; }
+body .hover\:text-rose-700:hover { color: var(--red-deep) !important; }
+body .hover\:text-slate-700:hover { color: var(--ink) !important; }
+body .hover\:border-blue-300:hover,
+body .hover\:border-rose-300:hover,
+body .hover\:border-slate-300:hover { border-color: var(--ink) !important; }
+body .focus\:border-blue-500:focus { border-color: var(--red) !important; }
+body .focus\:bg-white:focus { background-color: #FFFDF7 !important; }
+body .focus\:ring-blue-500\/10:focus { box-shadow: 0 0 0 3px rgba(174, 59, 44, .12) !important; }
+
+/* ---------- 深底提示卡（结果页侧栏） ---------- */
+.note-card {
+  background-color: var(--red) !important;
+  border-color: var(--red) !important;
+  color: #FBF6EA !important;
+}
+.note-card .text-slate-300 { color: #F7DDD5 !important; }
+.note-card .text-emerald-400 { color: #FBF6EA !important; }
+.note-card a { color: #FBF6EA !important; transition: opacity .15s ease; }
+.note-card a:hover { opacity: .78; }
+
+/* ---------- 票据小件 ---------- */
+.paper-stamp {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  color: var(--red);
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  transform: rotate(-8deg);
+  opacity: .78;
+  background: rgba(253, 250, 242, .6);
+  white-space: nowrap;
+}
+.perf {
+  position: relative;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--line-strong) 52%, transparent 0);
+  background-size: 11px 1px;
+  background-repeat: repeat-x;
+}
+.btn-ink {
+  background: var(--red) !important;
+  color: #FFF8EF !important;
+  border: 1px solid #7E2419 !important;
+  border-radius: 2px !important;
+  box-shadow: 4px 4px 0 rgba(33, 29, 23, .22) !important;
+  transition: all .16s ease;
+}
+.btn-ink:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 rgba(33, 29, 23, .24) !important;
+}

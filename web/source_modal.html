@@ -7,10 +7,10 @@
 <title>随行条件 · 出处详情浮层（评审视图）</title>
 <script src="vendor/tailwindcss.js"></script>
 <script src="vendor/iconify-icon.min.js"></script>
+<link href="vendor/paper-theme.css" rel="stylesheet"/>
 <style>
   body {
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #F5F7FA;
+    background-color: var(--paper);
   }
   .cite {
     display: inline-flex;
@@ -18,15 +18,15 @@
     height: 20px;
     padding: 0 6px;
     margin-left: 4px;
-    border-radius: 5px;
-    background-color: #EFF4FF;
-    border: 1px solid #C7D8FB;
-    color: #1D4ED8;
+    border-radius: 2px;
+    background-color: #F8E5DF;
+    border: 1px solid #D9A79C;
+    color: #8E2C20;
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   }
   #reviewModal {
     display: none;
@@ -42,35 +42,31 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .spec-row + .spec-row {
-    border-top: 1px solid #E5E9F0;
+    border-top: 1px solid #E7DDC7;
   }
 </style>
 </head>
 <body class="w-full h-full m-0 overflow-hidden flex items-center justify-center text-slate-800">
 <div class="w-full h-full max-w-[1440px] flex flex-col bg-[#F5F7FA] overflow-hidden">
 <!-- 顶部导航 -->
-<header class="shrink-0 h-[64px] bg-white border-b border-slate-200/80 flex items-center justify-between px-8">
+<header class="paper-header shrink-0 h-[64px] flex items-center justify-between px-8">
 <div class="flex items-center gap-3">
-<a class="flex items-center gap-2.5 no-underline" href="home.html">
-<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shadow-blue-200">
-<iconify-icon icon="solar:compass-bold" style="font-size:20px"></iconify-icon>
-</div>
-<div class="leading-tight">
-<p class="text-[16px] font-bold text-slate-900 tracking-tight m-0">随行条件</p>
-<p class="text-[11px] text-slate-500 m-0">多代同游智能行程规划</p>
-</div>
+<a class="flex items-center gap-3 no-underline" href="home.html">
+<span class="w-10 h-10 rounded-full border-2 border-[#AE3B2C] text-[#AE3B2C] flex items-center justify-center serif font-bold text-[19px] -rotate-6 bg-[#FBF6EA]">随</span>
+<span class="leading-tight">
+<span class="block text-[18px] font-bold tracking-tight text-[#211D17] serif">随行条件</span>
+<span class="block text-[10px] tracking-[.16em] text-[#8A7D63] mono mt-0.5">TRAVEL CONDITIONS · BETA</span>
+</span>
 </a>
-<span class="ml-3 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] border border-amber-200">评审视图</span>
+<span class="ml-2 mono text-[10px] tracking-[.16em] text-[#AE3B2C] border border-[#AE3B2C] px-1.5 py-0.5 rounded-[2px]">评审视图</span>
 </div>
-<nav class="flex items-center gap-1 text-[13px]">
-<a class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 no-underline" href="home.html">新建行程</a>
-<a class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 no-underline" href="result.html">我的行程</a>
-<a class="px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 no-underline" href="admin.html">攻略后台</a>
-<div class="w-px h-5 bg-slate-200 mx-2"></div>
-<button class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-slate-100" type="button">
-<span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-[12px] font-semibold flex items-center justify-center">林</span>
-<span class="text-[13px] text-slate-700">林女士</span>
-</button>
+<nav class="flex items-center gap-7 text-[13px]">
+<a class="nav-link" href="home.html">新建行程</a>
+<a class="nav-link" href="result.html">我的行程</a>
+<a class="h-9 px-4 inline-flex items-center gap-1.5 border border-[#211D17] text-[13px] text-[#211D17] no-underline rounded-[2px] hover:bg-[#211D17] hover:text-[#FDFAF2] transition" href="admin.html">
+<iconify-icon icon="solar:folder-bold" style="font-size:15px"></iconify-icon>
+攻略后台
+</a>
 </nav>
 </header>
 <main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden">
@@ -83,7 +79,7 @@
 <p class="mt-1 text-[12px] leading-5 text-slate-600 m-0">
             本页默认以浮层打开的状态呈现，便于直接评审样式与文案。浮层在
             <a class="text-blue-600 underline underline-offset-2" href="result.html">结果页</a>
-            中同样可通过点击蓝色引用标记真实唤起，并支持点击右上角 X、底部按钮或遮罩关闭。
+            中同样可通过点击红色引用标记真实唤起，并支持点击右上角 X、底部按钮或遮罩关闭。
           </p>
 </div>
 </div>
@@ -91,7 +87,7 @@
 <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 <div class="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
 <div>
-<h1 class="text-[22px] font-bold text-slate-900 tracking-tight m-0">为您定制了杭州 2 日轻松游</h1>
+<h1 class="serif text-[24px] font-bold text-slate-900 tracking-tight m-0">为您定制了杭州 2 日轻松游</h1>
 <p class="mt-1.5 text-[12.5px] text-slate-500 m-0">浮层唤起时，底层行程内容保持原样，仅被半透明遮罩覆盖</p>
 </div>
 <a class="h-9 px-4 rounded-lg border border-slate-200 bg-white text-[12.5px] text-slate-700 hover:border-blue-300 hover:text-blue-700 no-underline inline-flex items-center gap-1.5" href="result.html">
@@ -134,11 +130,11 @@
 <div class="px-6">
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">遮罩层</span>
-<p class="text-[12.5px] leading-6 text-slate-700 m-0">全屏 <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[11.5px] text-slate-700">rgba(15,23,42,0.55)</code> 半透明黑，点击空白处关闭</p>
+<p class="text-[12.5px] leading-6 text-slate-700 m-0">全屏 <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[11.5px] text-slate-700">rgba(33,29,23,0.58)</code> 半透明墨色，点击空白处关闭</p>
 </div>
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">卡片尺寸</span>
-<p class="text-[12.5px] leading-6 text-slate-700 m-0">宽 560px，圆角 16px，白色背景，居中显示，带柔和投影</p>
+<p class="text-[12.5px] leading-6 text-slate-700 m-0">宽 560px，方角 3px，米白卡片，硬边纸影，居中显示</p>
 </div>
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">标题区</span>
@@ -146,11 +142,11 @@
 </div>
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">标签区</span>
-<p class="text-[12.5px] leading-6 text-slate-700 m-0">步行强度（绿）、母婴（蓝）、无障碍（蓝）三类设施标签</p>
+<p class="text-[12.5px] leading-6 text-slate-700 m-0">步行强度（绿）、母婴（红）、无障碍（红）三类设施标签</p>
 </div>
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">原文区</span>
-<p class="text-[12.5px] leading-6 text-slate-700 m-0">浅灰底引用块，保留攻略原文措辞，不做事后改写</p>
+<p class="text-[12.5px] leading-6 text-slate-700 m-0">米色引用块，保留攻略原文措辞，不做事后改写</p>
 </div>
 <div class="spec-row flex items-start gap-4 py-3.5">
 <span class="w-24 shrink-0 text-[11.5px] text-slate-400 pt-0.5">来源区</span>
@@ -165,7 +161,7 @@
           </p>
 <p class="mt-2 text-[12px] leading-5 text-slate-500 m-0">点击按钮可在评审页内反复开关浮层，验证关闭逻辑。</p>
 <div class="mt-4 space-y-2.5">
-<button class="w-full h-10 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-medium inline-flex items-center justify-center gap-1.5" id="openBtn" type="button">
+<button class="btn-ink w-full h-10 rounded-lg text-[13px] font-semibold inline-flex items-center justify-center gap-1.5" id="openBtn" type="button">
 <iconify-icon icon="solar:eye-bold" style="font-size:15px"></iconify-icon>
               打开 [片段2] 出处浮层
             </button>
@@ -191,7 +187,7 @@
 <iconify-icon icon="solar:document-text-bold" style="font-size:18px"></iconify-icon>
 </div>
 <div>
-<h2 class="text-[16px] font-bold text-slate-900 m-0" id="reviewTitle">西湖（原文摘录）</h2>
+<h2 class="serif text-[17px] font-bold text-slate-900 m-0" id="reviewTitle">西湖（原文摘录）</h2>
 <p class="text-[11.5px] text-slate-500 mt-1 m-0" id="reviewCite">引用片段 [片段2] · 杭州两日亲子游攻略（团队整理）</p>
 </div>
 </div>
