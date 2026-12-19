@@ -11,6 +11,9 @@ import { normalizeQuery } from './normalize.js';
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
+// 根路径直接进首页。否则打开域名只会命中 public/index.html（旧调试页）
+// 或直接 404 "Cannot GET /"，部署到 FC 后很容易被误判成服务没起来。
+app.get('/', (req, res) => res.redirect('/home.html'));
 // 先托管 public（含旧的调试页），再托管高保真原型，
 // 这样 home.html / result.html 与 API 同源，SSE 不受 file:// 与跨域限制。
 app.use(express.static('public'));
