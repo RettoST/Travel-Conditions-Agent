@@ -6,3 +6,10 @@ data/chunks.json
 .workbuddy/
 docs/冲刺博客.md
 docs/vlog分镜脚本.md
+.fcbuild/
+.tools/
+travel-agent-fc.zip
+wrangler.jsonc
+src/worker.js
+.wrangler/
+start-demo.bat
