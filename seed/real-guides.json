@@ -1,0 +1,314 @@
+[
+  {
+    "title": "岳庙请您收下元旦服务指南（西湖景区游客服务中心与微笑亭）",
+    "city": "杭州",
+    "source": "杭州西湖风景名胜区管委会官网·岳庙管理处",
+    "sourceUrl": "https://westlake.hangzhou.gov.cn/art/2019/12/30/art_1639430_41346250.html",
+    "publishedAt": "2019-12-30",
+    "chunks": [
+      {
+        "location": "中山游客服务中心（中山公园内）",
+        "text": "位于中山公园内（公园正门进入后东侧），免费为广大市民游客提供咨询服务、医疗应急（无障碍服务）、失物招领、投诉受理、便民服务及人性化的母婴服务室等，同时兼具讲解器租赁、旅游商品、旅游纪念品等项目的运营。",
+        "walkingLevel": "低",
+        "babyFacility": "有",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "中山游客服务中心提供医疗应急（无障碍服务）、母婴服务室与便民服务，雨天可入内咨询、歇脚。",
+        "sourceRef": "《岳庙请您收下元旦服务指南》· 三中心·中山游客服务中心 · 2019-12-30"
+      },
+      {
+        "location": "平湖秋月微笑亭（西湖美术馆东侧）",
+        "text": "平湖秋月微笑亭为环湖六个“西湖志愿服务微笑亭”之一，位于西湖美术馆东侧，为游客提供“地图、爱心伞、医药箱、轮椅”等“十六个一”志愿服务项目。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "平湖秋月微笑亭提供爱心伞、医药箱、轮椅等志愿服务，雨天可前往求助。",
+        "sourceRef": "《岳庙请您收下元旦服务指南》· 一亭·平湖秋月微笑亭 · 2019-12-30"
+      },
+      {
+        "location": "岳庙游客服务中心（岳王庙景区内）",
+        "text": "岳庙游客服务中心位于岳王庙景区内（景区正门西侧），提供岳王庙景区讲解服务、游客应急服务、轮椅服务及第二课堂活动咨询等内容。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《岳庙请您收下元旦服务指南》· 三中心·岳庙游客服务中心 · 2019-12-30"
+      },
+      {
+        "location": "孤山游客服务中心（印学博物馆东侧）",
+        "text": "孤山游客服务中心位于印学博物馆东侧，提供讲解器租赁等服务。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《岳庙请您收下元旦服务指南》· 三中心·孤山游客服务中心 · 2019-12-30"
+      }
+    ]
+  },
+  {
+    "title": "关于杭州市政协十二届二次会议第293号提案的办理答复意见（西湖无障碍线路）",
+    "city": "杭州",
+    "source": "杭州西湖风景名胜区管委会官网",
+    "sourceUrl": "https://westlake.hangzhou.gov.cn/art/2023/5/17/art_1229452857_59042600.html",
+    "publishedAt": "2023-05-17",
+    "chunks": [
+      {
+        "location": "西湖景区无障碍旅游线路",
+        "text": "杭州西湖风景名胜区管委会创建了西湖景区无障碍旅游线路（苏堤-岳王庙-三潭印月-花港观鱼-中国茶叶博物馆），并邀请市文广旅游局、浙江旅游职业学院和市无障碍促进协会等专家学者体验指导，得到了一致好评。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《关于杭州市政协十二届二次会议第293号提案的办理答复意见》· 二、近期开展的相关工作 · 2023-05-17"
+      },
+      {
+        "location": "西湖景区无障碍环境",
+        "text": "西湖风景名胜区作为世界文化遗产和国家首批5A级景区，受限于世界文化遗产和文物保护等相关规定，西湖景区范围内房屋建筑新建、改建、扩建控制严格，且部分山地、湖边区域存在客观条件不允许等情况，部分区域无法完全按照国标改造。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《关于杭州市政协十二届二次会议第293号提案的办理答复意见》· 一、景区无障碍环境建设现状 · 2023-05-17"
+      }
+    ]
+  },
+  {
+    "title": "浙江省博物馆孤山馆区地铁能到吗（交通与服务指南）",
+    "city": "杭州",
+    "source": "杭州本地宝",
+    "sourceUrl": "https://m.hz.bendibao.com/xiuxian/124710.shtm",
+    "publishedAt": "2025-10-27",
+    "chunks": [
+      {
+        "location": "浙江省博物馆（孤山馆区）交通",
+        "text": "馆区地址：杭州市西湖区孤山路25号，地铁不能直达。推荐交通方式：公交宋城千古情号西湖外环线、WE1314路可直达；西湖游船至“中山公园”码头，步行5分钟即达；自驾周末实行私家车单双号通行，馆区内不设停车场，可停在大门口公共停车泊位内。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "孤山馆区为室内展馆，雨天可乘公交至孤山路或坐游船到中山公园码头步行5分钟入馆。",
+        "sourceRef": "《浙江省博物馆孤山馆区地铁能到吗》· 地址与推荐交通方式 · 2025-10-27"
+      },
+      {
+        "location": "浙江省博物馆（孤山馆区）服务",
+        "text": "服务指南：免费为观众提供咨询服务；免费为观众提供存包服务；免费为老人、婴儿、残障人士等提供轮椅、手推车；本馆为观众提供自助语音导览，可通过关注浙江省博物馆微信公众号（zjmuseum）和现场扫描微信小程序二维码免费使用。",
+        "walkingLevel": "低",
+        "babyFacility": "有",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "孤山馆区为室内场馆，免费提供轮椅、手推车与存包服务，适合雨天带老人小孩参观。",
+        "sourceRef": "《浙江省博物馆孤山馆区地铁能到吗》· 服务指南 · 2025-10-27"
+      }
+    ]
+  },
+  {
+    "title": "苏州博物馆开放服务指南（本馆）",
+    "city": "苏州",
+    "source": "苏州博物馆官网",
+    "sourceUrl": "https://www.szmuseum.com/Wap/News/Details/14172db5-6049-469f-83ff-3d0ea80ab9c3",
+    "publishedAt": "2025-01-08",
+    "chunks": [
+      {
+        "location": "苏州博物馆",
+        "text": "苏州博物馆本馆开放时间：每星期二至星期日9:00-17:00（16:00停止入馆），每星期一闭馆（国家法定节假日除外）。本馆实行实名制分时段预约参观，个人可提前七天（包含预约当天）通过苏州博物馆官方网站、官方微信公众号或“苏州博物馆全预约”微信小程序预约，当日预约截止时间为停止入馆时间前20分钟（16:00停止入馆，15:40即停止预约）。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "苏州博物馆为室内场馆，需实名分时段预约，雨天可作为室内备选。",
+        "sourceRef": "《苏州博物馆开放服务指南（本馆）》· 第一条、第六条 · 2025-01-08"
+      },
+      {
+        "location": "苏州博物馆优待人群",
+        "text": "现役军人、残障人士、70周岁（含）以上行动不便的老人，可凭本人相应有效证件免预约入馆，可由一位人员免预约陪同入馆。退役军人、烈属、消防救援人员、60周岁（含）—70周岁（不含）老人等优待人员，凭本人相应有效证件免预约入馆，该免预约权益仅限本人使用。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《苏州博物馆开放服务指南（本馆）》· 第七条 · 2025-01-08"
+      },
+      {
+        "location": "苏州博物馆寄存与母婴服务",
+        "text": "苏州博物馆观众服务中心提供寄存服务，同时免费提供母婴室、免费热水、免费充电、免费轮椅租赁（仅供馆内使用）。观众服务中心位于博物馆大门侧对面，馆内西廊母婴休息室设有自助寄存柜。",
+        "walkingLevel": "低",
+        "babyFacility": "有",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "苏州博物馆为室内场馆，观众服务中心免费提供母婴室与轮椅租赁，馆内西廊设有母婴休息室，适合雨天参观。",
+        "sourceRef": "《苏州博物馆开放服务指南（本馆）》· 第十六条 · 2025-01-08"
+      },
+      {
+        "location": "苏州博物馆无障碍服务",
+        "text": "展区设有可通达本馆各楼层的电梯，西廊地下一层的厕所内设有方便残障人士的设施。视障人士和听障人士可咨询服务台工作人员或者志愿者，享受无障碍信息引导服务。观众电动轮椅建议更换为馆内免费轮椅，再行入馆。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《苏州博物馆开放服务指南（本馆）》· 第十七条、第三十一条 · 2025-01-08"
+      },
+      {
+        "location": "苏州博物馆交通与停车",
+        "text": "地铁乘坐6号线至拙政园苏博站下车，即可到达。苏州博物馆周边的拙政园停车场和狮子林停车场可供付费使用。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《苏州博物馆开放服务指南（本馆）》· 第二十条、第二十一条 · 2025-01-08"
+      }
+    ]
+  },
+  {
+    "title": "拙政园开放预约指南（开放时间+预约入口+预约流程）",
+    "city": "苏州",
+    "source": "苏州本地宝",
+    "sourceUrl": "https://m.suzhou.bendibao.com/mip/ly73408.shtm",
+    "publishedAt": "2026-08-12",
+    "chunks": [
+      {
+        "location": "拙政园",
+        "text": "拙政园开放时间：每年3月1日-10月31日，07:30开始检票入园，17:00停止检票入园，17:30开始清园；每年11月1日-次年2月底，07:30开始检票入园，16:30停止检票入园，17:00开始清园；法定节假日期间延迟半小时闭园。游客游览需提前网上预约购票，并携带本人身份证等有效证件验证入园。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《拙政园开放预约指南（开放时间+预约入口+预约流程）》· 1.开放时间 · 2026-08-12"
+      },
+      {
+        "location": "拙政园预约规则",
+        "text": "预约购票流程：选择游园日期、票型和入园时间段后实名支付。务必确认好时间，游览当日预约时段后退票记爽约一次，一周内累计爽约2次，从第2次爽约的次日起，30日内将无法预约门票。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《拙政园开放预约指南（开放时间+预约入口+预约流程）》· 预约购票流程 · 2026-08-12"
+      }
+    ]
+  },
+  {
+    "title": "成都大熊猫繁育研究基地·游客服务",
+    "city": "成都",
+    "source": "成都大熊猫繁育研究基地官网",
+    "sourceUrl": "https://www.panda.org.cn/yd/service/",
+    "publishedAt": "",
+    "chunks": [
+      {
+        "location": "成都大熊猫繁育研究基地",
+        "text": "开放时间：上午入园时间8:00-12:00，下午入园时间12:00-16:30，17:30闭园。60周岁及以上老年人、6周岁或1.3米以下儿童可免预约，凭本人有效身份证件核验后入园；其他所有游客均须线上实名预约。成人票55元/人，学生票27元/人。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《游客服务》· 开放时间、票务服务 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地观光车",
+        "text": "基地观光车运营时间（夏季）7:30-17:30，（冬季）8:00-17:00；夏季18:00停止运营，冬季17:30停止运营。观光车票价30元/人，6周岁或1.3米以下儿童免票（不占座，1名成人限抱1名免票儿童）。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《游客服务》· 观光车服务 · 官网"
+      }
+    ]
+  },
+  {
+    "title": "成都大熊猫繁育研究基地·游客须知",
+    "city": "成都",
+    "source": "成都大熊猫繁育研究基地官网",
+    "sourceUrl": "https://www.panda.org.cn/yd/service/notice/",
+    "publishedAt": "",
+    "chunks": [
+      {
+        "location": "成都大熊猫繁育研究基地（六号别墅）",
+        "text": "为保障动物福利，成都大熊猫繁育研究基地探索试行动物轮休制度，对常年游客量较大的大熊猫六号别墅区域试行每周一闭馆管理，国家法定节假日除外。闭馆期间，该区域暂停对游客开放，请合理规划游览行程。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《游客须知》· 温馨提示 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地（熊猫塔）",
+        "text": "熊猫塔遇特殊天气将会暂停开放；熊猫美术馆周一闭馆维护，国家法定节假日除外。因恶劣天气、动物保育、场馆维护、园区管理需要等原因，导致部分区域暂时关闭或暂时无法看到动物，敬请谅解。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "熊猫塔遇特殊天气将会暂停开放，雨天出行前需确认开放状态。",
+        "sourceRef": "《游客须知》· 温馨提示、参观须知 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地安全提示",
+        "text": "请注意自身安全，高龄老人、幼童、孕妇、行动不便者须有成年人陪伴看护入园参观，保管好随身物品。盲人带导盲犬入园需持《养犬登记证》《疫苗证》《导盲犬使用证》，全程由安保人员陪同，且导盲犬需远离动物活动场10米以上。",
+        "walkingLevel": "中",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《游客须知》· 温馨提示、参观须知 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地便民服务",
+        "text": "便民服务包括便民寄存服务、便民服务设施、免费饮用水、休息阅读区、母婴室、失物招领和共享设施。南大门游客中心与西大门游客中心均设有自助寄存柜，也可提供人工寄存服务，两类寄存方式均不收取费用。",
+        "walkingLevel": "低",
+        "babyFacility": "有",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "基地设母婴室、休息阅读区与免费饮用水，游客中心提供自助或人工寄存，雨天可在游客中心避雨休整。",
+        "sourceRef": "《游客须知》· 便民服务 · 官网"
+      }
+    ]
+  },
+  {
+    "title": "成都大熊猫繁育研究基地·观光车服务",
+    "city": "成都",
+    "source": "成都大熊猫繁育研究基地官网",
+    "sourceUrl": "https://m.panda.org.cn/cn/service/sightseeingbus/",
+    "publishedAt": "",
+    "chunks": [
+      {
+        "location": "成都大熊猫繁育研究基地观光车票务",
+        "text": "观光车全价票30元/人，实名制购票，仅限本人当日使用，凭身份证原件或购票二维码可在任意站点不限次数乘车；6周岁（含）或1.3米（含）以下儿童免票（1名成人限携带1名免票儿童，免票儿童不单独占用座位）。官方渠道最早可提前14日预订。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《观光车服务》· 2.票务规则、3.购票渠道 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地观光车线路",
+        "text": "观光车全线站点：南大门往西大门方向为南大门始发站→熊猫别墅站→大熊猫太阳产房站→熊猫会客厅站→熊猫塔站→大熊猫星星产房站→熊猫溪谷站→西大门终点站；西大门往南大门方向为西大门始发站→熊猫溪谷站→大熊猫星星产房站→熊猫塔站→大熊猫1号别墅站→大熊猫太阳产房站→天鹅湖站→南大门终点站。天鹅湖站、熊猫别墅站、大熊猫1号别墅站、熊猫会客厅站为单向通行站点，请留意乘车方向。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "未知",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《观光车服务》· 6.乘车须知·全线站点 · 官网"
+      },
+      {
+        "location": "成都大熊猫繁育研究基地观光车乘车提示",
+        "text": "观光车注意事项：车辆行驶中请勿将头、手、脚伸出车外，下车时请携带好随身物品；老幼病残孕等重点人群及高血压、心脏病等易发病患者，需有监护人陪同乘车；乘车站点设置有特殊人群候车区，如有需求，可咨询站点工作人员。",
+        "walkingLevel": "低",
+        "babyFacility": "未知",
+        "accessibility": "有",
+        "suitableCrowd": ["elderly", "child", "adult"],
+        "rainyBackup": "未覆盖",
+        "sourceRef": "《观光车服务》· 7.注意事项 · 官网"
+      }
+    ]
+  }
+]

@@ -22,6 +22,24 @@
 
 健康检查：`GET http://localhost:3000/api/health`
 
+> 生成速度：`deepseek-flash` 默认开启思考模式，实测一条行程要先推理约 25 秒才出首字；`src/deepseek.js` 默认传 `reasoning_effort: "none"`，首字约 0.2–0.6 秒、整体 2–5 秒。需要恢复深度思考时设置环境变量 `DEEPSEEK_REASONING=low|medium|high`。
+
+## 📚 真实旅游文本与出处标注
+
+`seed/real-guides.json` 收录了 8 篇来自官网 / 本地宝的真实页面摘录（杭州、苏州、成都各若干），每篇保留：
+
+- `source`：发布机构（如「苏州博物馆官网」「杭州西湖风景名胜区管委会官网」）
+- `sourceUrl`：原文链接；`publishedAt`：发布日期
+- 每个片段：`location`、`content`（原文摘录）、`sourceRef`（文章名 + 条款/章节 + 日期）、以及人工对照原文标注的 `walkingLevel` / `babyFacility` / `accessibility` / `suitableCrowd` / `rainyBackup`
+
+导入（幂等，已导入的会跳过）：
+
+```bash
+npm run seed:real
+```
+
+导入后出处浮层会显示真实来源与「查看原文 ↗」，后台「片段预览」也会显示原文链接。后台「导入长攻略」弹层同步支持填写原文链接与发布日期。
+
 ## 🔌 前后端契约
 
 ### 提交条件（home → localStorage）
@@ -64,7 +82,7 @@
 | `error` | `{ type: "no_result" \| "invalid_query" \| "agent_error", message }` |
 
 ### GET `/api/chunks/:chunkId`
-返回单个片段全文（`content`/`location`/`walkingLevel`/`babyFacility`/`accessibility`/`sourceRef`/`source`），供出处浮层使用。
+返回单个片段全文（`content`/`location`/`walkingLevel`/`babyFacility`/`accessibility`/`sourceRef`/`source`/`sourceUrl`/`publishedAt`），供出处浮层使用。
 
 ## 🧩 前端渲染约定
 - `result.html` 用 `fetch` + `ReadableStream` 手动解析 SSE（`EventSource` 不支持 POST）。

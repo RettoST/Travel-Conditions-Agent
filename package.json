@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed:real": "node seed/import-real-guides.mjs"
   },
   "keywords": [],
   "author": "",
