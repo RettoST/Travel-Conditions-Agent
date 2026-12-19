@@ -14,6 +14,7 @@ app.use(express.json({ limit: '2mb' }));
 // 根路径直接进首页。否则打开域名只会命中 public/index.html（旧调试页）
 // 或直接 404 "Cannot GET /"，部署到 FC 后很容易被误判成服务没起来。
 app.get('/', (req, res) => res.redirect('/home.html'));
+
 // 先托管 public（含旧的调试页），再托管高保真原型，
 // 这样 home.html / result.html 与 API 同源，SSE 不受 file:// 与跨域限制。
 app.use(express.static('public'));
@@ -161,7 +162,7 @@ app.post('/api/query/stream', async (req, res) => {
 // 导入攻略长文本并自动预处理
 app.post('/api/admin/import', async (req, res) => {
   try {
-    const { title, city, source, rawText } = req.body || {};
+    const { title, city, source, sourceUrl, publishedAt, rawText } = req.body || {};
     if (!rawText || rawText.length < 50) {
       return res.status(400).json({ error: 'rawText 太短，至少 50 字符' });
     }
@@ -170,19 +171,38 @@ app.post('/api/admin/import', async (req, res) => {
       title: title || '未命名攻略',
       city: city || '未知',
       source: source || '来源待补充',
+      sourceUrl,
+      publishedAt,
       rawText,
     });
 
-    const chunks = chunkText(rawText).map((c) => ({
-      ...extractBasicFields(c),
-      textId: guide.textId,
-      city: guide.city,
-      source: guide.source,
-    }));
+    const chunks = chunkText(rawText).map((c) => {
+      const base = extractBasicFields(c);
+      // 出处标注：文章标题 + 发布日期 + 原文偏移，配合 sourceUrl 可一键回到原文。
+      const ref = [
+        `《${guide.title}》`,
+        guide.publishedAt,
+        `原文偏移 ${c.offset}`,
+      ].filter(Boolean).join(' · ');
+      return {
+        ...base,
+        sourceRef: ref,
+        textId: guide.textId,
+        city: guide.city,
+        source: guide.source,
+        sourceUrl: guide.sourceUrl,
+        publishedAt: guide.publishedAt,
+      };
+    });
 
     const total = saveChunks(chunks);
 
-    res.json({ textId: guide.textId, imported: chunks.length, totalChunks: total });
+    res.json({
+      textId: guide.textId,
+      imported: chunks.length,
+      totalChunks: total,
+      sourceUrl: guide.sourceUrl,
+    });
   } catch (err) {
     console.error('[import error]', err.message);
     res.status(500).json({ error: '导入失败' });

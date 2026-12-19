@@ -10,11 +10,21 @@ function ensureDir() {
   if (!fs.existsSync(RAW_DIR)) fs.mkdirSync(RAW_DIR, { recursive: true });
 }
 
-export function saveRawGuide({ title, city, source, rawText }) {
+export function saveRawGuide({ title, city, source, sourceUrl, publishedAt, rawText }) {
   ensureDir();
   const textId = `guide_${Date.now()}`;
   const filePath = path.join(RAW_DIR, `${textId}.json`);
-  const record = { textId, title, city, source, rawText, importTime: new Date().toISOString() };
+  const record = {
+    textId,
+    title,
+    city,
+    source,
+    // 真实出处：原文链接与发布日期，供出处浮层展示「查看原文」。
+    sourceUrl: String(sourceUrl || '').trim(),
+    publishedAt: String(publishedAt || '').trim(),
+    rawText,
+    importTime: new Date().toISOString(),
+  };
   fs.writeFileSync(filePath, JSON.stringify(record, null, 2), 'utf-8');
   return record;
 }
