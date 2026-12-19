@@ -13,3 +13,4 @@ wrangler.jsonc
 src/worker.js
 .wrangler/
 start-demo.bat
+docs/随行条件开发组-beta冲刺.md

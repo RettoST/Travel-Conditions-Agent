@@ -10,7 +10,7 @@ export function buildMessages(rawQuery, chunks) {
         `母婴${c.babyFacility || '未知'}`,
         `无障碍${c.accessibility || '未知'}`,
         `雨天备选：${c.rainyBackup && c.rainyBackup !== '未覆盖' ? c.rainyBackup : '未覆盖'}`,
-        `适合人群：${(c.suitableCrowd || ['未标注']).join('/')}`,
+        `适合人群：${c.suitableCrowd?.length ? c.suitableCrowd.join('/') : '未标注'}`,
       ].join('；');
       return `[片段${i + 1}] 地点：${c.location || '未知'}\n${c.content}\n标签：${tags}\n出处：${c.sourceRef || '未标注'}（${c.source || '来源待补充'}）`;
     })

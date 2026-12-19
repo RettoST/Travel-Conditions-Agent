@@ -90,6 +90,25 @@ npm run seed:real
 - `[片段N]` 会被替换成可点击标签，点击时用 `meta.chunkIds[N-1]` 请求 `/api/chunks/:chunkId` 并弹出原文。
 - `generating.html` 只负责转场动画，真正的请求只由 `result.html` 发起，避免重复请求。
 
+## 🧪 自动化单元测试
+
+```bash
+npm test
+```
+
+使用 Node 内置测试运行器（`node --test --test-reporter=spec`），不依赖额外测试框架，当前 **6 个测试文件 / 49 项测试全部通过**：
+
+| 测试文件 | 覆盖模块 | 主要场景 |
+| --- | --- | --- |
+| `test/normalize.test.mjs` | `src/normalize.js` | 中英文枚举映射、字符串/数组输入、去重、天数夹取、`notes` 兜底 |
+| `test/retrieve.test.mjs` | `src/retrieve.js` | 城市硬过滤、加权打分排序、步行/设施/雨天/人群加分、条数限制 |
+| `test/prompt.test.mjs` | `src/prompt.js` | system 约束、条件标签、`[片段N]` 编号、出处与兜底文案 |
+| `test/preprocess.test.mjs` | `src/preprocess.js` | 段落/超长段切片偏移、地点/人群/步行/设施推断 |
+| `test/store.test.mjs` | `src/store.js` | 原始攻略落盘、片段追加、列表计数、后台统计口径 |
+| `test/api.test.mjs` | `src/server.js` | 健康检查、根路径跳转、404、SSE 错误事件、导入校验、后台接口 |
+
+`store` 与 `retrieve` 的测试在临时目录里使用固定夹具，不会读写真实 `data/`；接口测试只覆盖不调用模型的路径，可离线稳定运行。
+
 ## 🧪 手工联调清单
 1. 杭州 + 2 天 → 正常流式输出，正文出现可点的 `[片段N]`
 2. 北京 → 命中 `no_result` 错误态，提示更换城市

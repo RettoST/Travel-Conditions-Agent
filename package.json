@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "seed:real": "node seed/import-real-guides.mjs"
+    "seed:real": "node seed/import-real-guides.mjs",
+    "test": "node --test --test-reporter=spec"
   },
   "keywords": [],
   "author": "",
